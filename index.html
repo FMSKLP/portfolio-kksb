@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio KKSB 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap">
+<style>
+:root{--font-anthropic-sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:"Fraunces",Georgia,serif;
+--color-fg:#14213D;--color-fg-muted:#5B6475;--color-bg:#F3F5F9;--color-panel:#FFFFFF;--color-border-line:#DCE3EE;--color-ok:#1E7B45;--color-warn:#B7791F;--color-bad:#C0392B;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:28px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-pad-xl:28px;--cds-radius:12px;
+--cds-chart-muted:#A0AEC0;--cds-chart-grid:#E6EBF2;--cds-chart-axis:#C8D1DE;--cds-chart-reference:#C0392B;--cds-text-secondary:#5B6475;--cds-surface-popover:#FFFFFF;--cds-border:#DCE3EE;--cds-shadow-popover:0 8px 24px rgba(10,46,92,.18)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
+.pk-page{max-width:1360px;margin:0 auto;padding:20px}
+@media(max-width:640px){.pk-page{padding:10px}}
+.dash-select{font:inherit;font-size:14px;padding:7px 32px 7px 10px;border:1px solid var(--color-border-line);border-radius:10px;background-color:#fff;color:var(--color-fg);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235B6475' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+.dash-skeleton{position:relative;color:transparent!important}
+.dash-skeleton::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,rgba(13,79,160,.08),rgba(13,79,160,.16),rgba(13,79,160,.08));background-size:200% 100%;animation:pksk 1.2s infinite}
+@keyframes pksk{to{background-position:-200% 0}}
+.pk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px;color:rgba(255,255,255,.75)}
+.pk-bar.err,#pk-status.err{color:#FFD3CC}
+#pk-refresh{appearance:none;font:inherit;font-size:12px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+#pk-refresh:hover{background:rgba(255,255,255,.2)}
+</style>
+<style>
+.pk{--pk-navy:#0A2E5C;--pk-blue:#0D4FA0;--pk-gold:#F7C566;font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.pk h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.pk h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.pk h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pk-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pk-num{font-variant-numeric:tabular-nums}
+.pk-hero{background:linear-gradient(120deg,var(--pk-navy) 0%,#123E7A 60%,var(--pk-blue) 100%);color:#fff;border-radius:var(--cds-radius);padding:var(--cds-pad-xl) var(--cds-pad-xl) var(--cds-pad-lg);position:relative;overflow:hidden}
+.pk-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--pk-gold),#E8A33C)}
+.pk-kicker{margin:0 0 4px;font-size:var(--cds-font-size-caption);letter-spacing:.14em;text-transform:uppercase;color:var(--pk-gold);font-weight:var(--cds-font-weight-medium)}
+.pk-hero h1{color:#fff;font-size:calc(var(--cds-font-size-title) * 1.25);letter-spacing:-.01em}
+.pk-lede{margin:var(--cds-gap-sm) 0 0;color:rgba(255,255,255,.82)}
+.pk-lede b{color:#fff;font-weight:var(--cds-font-weight-medium)}
+.pk-hero a{color:var(--pk-gold);font-weight:var(--cds-font-weight-medium)}
+.pk-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);overflow:hidden}
+.pk-card>h2,.pk-card>h3,.pk-card>.pk-cardhead{margin:calc(var(--cds-pad-lg) * -1) calc(var(--cds-pad-lg) * -1) var(--cds-gap-md);padding:10px var(--cds-pad-lg);background:linear-gradient(90deg,var(--pk-navy),var(--pk-blue));color:#fff;font-size:var(--cds-font-size-caption);letter-spacing:.1em;text-transform:uppercase;font-weight:var(--cds-font-weight-medium);border-bottom:3px solid var(--pk-gold)}
+.pk-cardhead{display:flex;justify-content:space-between;align-items:center;gap:var(--cds-gap-sm);flex-wrap:wrap}
+.pk-cardhead h2{font-size:inherit;color:#fff;letter-spacing:inherit}
+.pk-cardhead .dash-select{background-color:#fff;color:#0A2E5C}
+.pk-head{background:linear-gradient(120deg,var(--pk-navy),var(--pk-blue));color:#fff;border:0;border-bottom:4px solid var(--pk-gold)}
+.pk-head .pk-role{color:var(--pk-gold)}
+.pk-head h2{color:#fff;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title)}
+.pk-head .pk-muted{color:rgba(255,255,255,.7)}
+.pk-card.pk-head>h2{margin:2px 0 0;padding:0;background:none;border:0;font-size:var(--cds-font-size-title);letter-spacing:normal;text-transform:none;color:#fff;font-weight:400}
+.pk-lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--cds-gap-sm)}
+.pk-leadcard{appearance:none;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--color-panel);border:1px solid var(--color-border-line);border-left:5px solid var(--pc,#888);border-radius:var(--cds-radius);padding:var(--cds-pad-md);display:flex;gap:10px;align-items:center}
+.pk-leadcard:hover{box-shadow:0 2px 10px rgba(10,46,92,.15)}
+.pk-leadcard .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pk-role{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em}
+.pk-name{font-weight:var(--cds-font-weight-medium)}
+.pk-av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pc,#888);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:.02em}
+.pk-av.sm{width:22px;height:22px;font-size:9px}
+.pk-person{appearance:none;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-border-line);border-left:4px solid var(--pc,#888);background:var(--color-bg);border-radius:999px;padding:3px 10px 3px 4px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.pk-person:hover{border-color:var(--pc,#888)}
+.pk-head .pk-person{background:#fff;color:#14213D;border-color:#fff;border-left-color:var(--pc,#888)}
+.pk-tabs{display:flex;gap:4px;flex-wrap:wrap;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:4px}
+.pk-tab{appearance:none;border:0;background:none;font:inherit;color:var(--color-fg-muted);padding:8px 16px;cursor:pointer;border-radius:calc(var(--cds-radius) - 2px);font-weight:var(--cds-font-weight-medium)}
+.pk-tab:hover{color:var(--color-fg)}
+.pk-tab.on{color:#fff;background:linear-gradient(90deg,var(--pk-navy),var(--pk-blue));box-shadow:inset 0 -3px 0 var(--pk-gold)}
+.pk-row{display:flex;flex-wrap:wrap;gap:var(--cds-gap-lg);align-items:flex-start}
+.pk-grid-wrap{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.pk-detail{flex:2 1 460px;min-width:0;display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.pk-controls{display:flex;gap:var(--cds-gap-sm);flex-wrap:wrap;align-items:center}
+.pk-search{font:inherit;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);flex:1 1 140px;min-width:0}
+.pk-plist{display:flex;flex-direction:column;gap:4px;max-height:720px;overflow:auto}
+.pk-pbtn{appearance:none;text-align:left;font:inherit;color:inherit;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.pk-pbtn:hover{border-color:var(--pk-blue)}
+.pk-pbtn.on{border-color:var(--pk-blue);box-shadow:inset 4px 0 0 var(--pk-gold)}
+.pk-pbtn .t{font-weight:var(--cds-font-weight-medium)}
+.pk-pbtn .s{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc,#888)}
+.pk-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-sm)}
+.pk-people .pk-role{margin-bottom:4px}
+.pk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pk-chip{font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;background:var(--color-bg)}
+.pk-pchip{appearance:none;font:inherit;cursor:pointer;font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);border-radius:6px;padding:4px 10px;background:var(--color-bg);color:var(--color-fg)}
+.pk-pchip:hover{border-color:var(--pk-blue)}
+.pk-tablewrap{overflow-x:auto}
+.pk table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.pk th,.pk td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.pk th{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);background:rgba(13,79,160,.10);text-transform:uppercase;letter-spacing:.05em;font-size:11px;border-bottom:2px solid var(--pk-blue)}
+.pk td.n,.pk th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pk-ok{color:var(--color-ok)}.pk-bad{color:var(--color-bad)}.pk-warn{color:var(--color-warn)}
+.pk-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.pk-chart{position:relative;min-height:60px}
+.pk-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);max-width:260px;z-index:5}
+.pk-chart text{font-size:11px;fill:var(--cds-text-secondary)}
+.pk-chart .lbl{fill:var(--color-fg)}
+.pk-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pk-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pk-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--cds-gap-md)}
+.pk-month{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:0 var(--cds-pad-md) var(--cds-pad-md);overflow:hidden}
+.pk-month h3{display:flex;justify-content:space-between;margin:0 calc(var(--cds-pad-md) * -1) 8px;padding:8px var(--cds-pad-md);background:linear-gradient(90deg,var(--pk-navy),var(--pk-blue));color:#fff;font-size:var(--cds-font-size-caption);letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid var(--pk-gold)}
+.pk-month h3 .pk-muted{color:var(--pk-gold);text-transform:none;letter-spacing:0}
+.pk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.pk-wd{text-align:center;font-size:10px;color:var(--color-fg-muted);padding-bottom:2px}
+.pk-day{appearance:none;border:1px solid transparent;background:none;font:inherit;font-size:12px;color:var(--color-fg);aspect-ratio:1/1;border-radius:6px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.pk-day:hover{border-color:var(--color-border-line)}
+.pk-day.today{border-color:var(--pk-blue);font-weight:600}
+.pk-day.sel{box-shadow:0 0 0 2px var(--pk-gold)}
+.pk-day.has{color:#fff;font-weight:var(--cds-font-weight-medium)}
+.pk-chipbtn{appearance:none;font:inherit;font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pk-chipbtn.on{background:var(--pk-navy);color:#fff;border-color:var(--pk-navy)}
+.pk-evlist{display:flex;flex-direction:column;gap:6px}
+.pk-ev{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--color-border-line)}
+.pk-ev .d{flex:none;width:44px;text-align:center;border-radius:8px;padding:4px 0;color:#fff;font-size:11px;line-height:1.2}
+.pk-ev .d b{display:block;font-size:16px}
+.pk-ev .b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-ev .b .t{font-weight:var(--cds-font-weight-medium)}
+.pk-aside{flex:1 1 280px;min-width:0}
+.pk-main{flex:3 1 520px;min-width:0}
+.pk-plist2{display:flex;flex-direction:column;gap:4px}
+.pk-pgroup{margin:var(--cds-gap-sm) 0 2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--pk-blue);font-weight:600}
+.pk-prow{appearance:none;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--color-panel);border:1px solid var(--color-border-line);border-left:5px solid var(--pc,#888);border-radius:var(--cds-radius);padding:6px 10px}
+.pk-prow.on{box-shadow:0 0 0 2px var(--pc,#888)}
+.pk-prow .tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.pk-prow .cnt{font-variant-numeric:tabular-nums;font-weight:600;color:var(--pc,#888)}
+.pk-phero{border-radius:var(--cds-radius);padding:var(--cds-pad-lg);color:#fff;background:var(--pc,#0A2E5C);display:flex;gap:var(--cds-gap-md);align-items:center;flex-wrap:wrap;border-bottom:4px solid var(--pk-gold)}
+.pk-phero .pk-av{width:56px;height:56px;font-size:18px;background:rgba(255,255,255,.22);border:2px solid #fff}
+.pk-phero h2{color:#fff;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title)}
+.pk-phero .r{color:rgba(255,255,255,.85);font-size:var(--cds-font-size-caption);text-transform:uppercase;letter-spacing:.08em}
+.pk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:var(--cds-gap-sm)}
+.pk-stat{border:1px solid var(--color-border-line);border-top:3px solid var(--pc,#888);border-radius:var(--cds-radius);padding:8px 10px;background:var(--color-panel)}
+.pk-stat b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
+.pk-rolegrp{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--cds-gap-md)}
+.pk a{color:inherit}
+@media print{.pk-sec[hidden]{display:block!important}.pk-tabs{display:none}.pk-sec{break-before:page}}
+</style>
+
+</head>
+<body>
+<div class="pk-page">
+<div class="pk">
+  <header class="pk-hero" id="top">
+    <p class="pk-kicker">Klinik Kesihatan Sungai Besi</p>
+    <h1>Portfolio KKSB 2027</h1>
+    <p class="pk-lede"><b class="pk-num dash-skeleton" data-draw="sumPort" data-source="summary" data-field="portfolios" data-row="0">—</b> portfolios across <b class="pk-num dash-skeleton" data-draw="sumMo" data-source="summary" data-field="mos" data-row="0">—</b> MOs, with <b class="pk-num dash-skeleton" data-draw="sumProg" data-source="summary" data-field="programs" data-row="0">—</b> programs, <b class="pk-num dash-skeleton" data-draw="sumKpi" data-source="summary" data-field="kpis" data-row="0">—</b> KPIs and <b class="pk-num dash-skeleton" data-draw="sumRet" data-source="summary" data-field="returns" data-row="0">—</b> returns entered for 2027. <a href="https://docs.google.com/spreadsheets/d/1PHXJFRAZwBy1GZozUi3rGQyI9-vDD68iZrfi-NKKb-Q/edit">Update in Google Sheet</a></p>
+    <div class="pk-bar"><span id="pk-status">Loading…</span><button id="pk-refresh" type="button">Refresh</button></div>
+  </header>
+
+  <section id="leadership" aria-label="Clinic leadership">
+    <div class="pk-lead" data-draw="lead" data-source="leadership personStats"></div>
+  </section>
+
+  <nav class="pk-tabs" role="tablist" aria-label="Views">
+    <button class="pk-tab on" type="button" data-tab="portfolios">Portfolios</button>
+    <button class="pk-tab" type="button" data-tab="people">FMS &amp; MOs</button>
+    <button class="pk-tab" type="button" data-tab="calendar">Calendar 2027</button>
+    <button class="pk-tab" type="button" data-tab="gantt">Gantt chart</button>
+    <button class="pk-tab" type="button" data-tab="workload">MO workload</button>
+  </nav>
+
+  <section class="pk-sec" id="portfolios">
+    <div class="pk-row">
+      <div class="pk-grid-wrap">
+        <div class="pk-controls">
+          <input class="pk-search" type="search" placeholder="Search portfolio or name" aria-label="Search portfolios">
+          <select class="dash-select" data-draw="fmsFilter" aria-label="FMS in charge" data-source="portfolios"></select>
+        </div>
+        <div class="pk-plist dash-skeleton" id="portfolio-list" data-draw="plist" data-source="portfolios" style="min-height:200px"></div>
+      </div>
+
+      <div class="pk-detail" id="portfolio-detail">
+        <div class="pk-card pk-head">
+          <p class="pk-role" style="margin:0">Portfolio</p>
+          <h2 data-draw="pName">—</h2>
+          <div class="pk-people" style="margin-top:var(--cds-gap-md)" data-draw="pPeople" data-source="portfolios"></div>
+        </div>
+
+        <div class="pk-card" id="team">
+          <h3>Team members</h3>
+          <div class="pk-chips" data-draw="pTeam" data-source="portfolios"></div>
+          <p class="pk-empty" data-empty="team" hidden>No team members listed.</p>
+        </div>
+
+        <div class="pk-card" id="kpi">
+          <h3>KPIs to achieve</h3>
+          <div class="pk-tablewrap">
+            <table data-source="kpi" data-row-key="Portfolio,KPI / indicator">
+              <thead><tr><th data-field="KPI / indicator">KPI</th><th class="n" data-field="Target">Target</th><th data-field="Unit">Unit</th><th class="n" data-field="Q1">Q1</th><th class="n" data-field="Q2">Q2</th><th class="n" data-field="Q3">Q3</th><th class="n" data-field="Q4">Q4</th><th class="n" data-field="Latest">Latest</th><th data-field="Status">Status</th></tr></thead>
+              <tbody data-draw="pKpi"></tbody>
+            </table>
+          </div>
+          <p class="pk-empty" data-empty="kpi" hidden>No KPIs yet. Add them in the KPI tab of the Google Sheet.</p>
+        </div>
+
+        <div class="pk-card" id="returns">
+          <h3>Returns</h3>
+          <div class="pk-tablewrap">
+            <table data-source="returns" data-row-key="Portfolio,Return / report">
+              <thead><tr><th data-field="Return / report">Return / report</th><th data-field="Frequency">Frequency</th><th>Next due</th><th data-field="Submit to">Submit to</th><th data-field="PIC">PIC</th></tr></thead>
+              <tbody data-draw="pReturns"></tbody>
+            </table>
+          </div>
+          <p class="pk-empty" data-empty="returns" hidden>No returns yet. Add them in the Returns tab of the Google Sheet.</p>
+        </div>
+
+        <div class="pk-card" id="programs">
+          <h3>Programs for 2027</h3>
+          <div class="pk-tablewrap">
+            <table data-source="programs" data-row-key="Portfolio,Program / activity">
+              <thead><tr><th data-field="Program / activity">Program / activity</th><th data-field="Category">Category</th><th>Dates</th><th data-field="Venue">Venue</th><th data-field="PIC">PIC</th><th data-field="Status">Status</th></tr></thead>
+              <tbody data-draw="pPrograms"></tbody>
+            </table>
+          </div>
+          <p class="pk-empty" data-empty="programs" hidden>No programs yet. Add them in the Programs tab of the Google Sheet and they appear here, on the Gantt chart and on the calendar.</p>
+        </div>
+
+        <div class="pk-card" id="portfolio-gantt">
+          <h3>Gantt chart</h3>
+          <div class="pk-chart" data-draw="pGantt" data-source="events"></div>
+          <p class="pk-empty" data-empty="pgantt" hidden>Nothing scheduled for this portfolio yet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pk-sec" id="people" hidden>
+    <div class="pk-row">
+      <div class="pk-grid-wrap" style="flex:1 1 260px">
+        <div class="pk-plist2 dash-skeleton" id="people-list" data-draw="peopleList" data-source="personStats" style="min-height:200px"></div>
+      </div>
+      <div class="pk-detail" id="person-profile">
+        <div data-draw="pHero" data-source="personStats"></div>
+        <div class="pk-stats" data-draw="pStats" data-source="personStats"></div>
+        <div class="pk-card" id="person-portfolios">
+          <h3>Portfolios held</h3>
+          <div data-draw="pPorts" data-source="portfolios"></div>
+          <p class="pk-empty" data-empty="pports" hidden>No portfolios held.</p>
+        </div>
+        <div class="pk-card" id="person-gantt">
+          <h3>Programs in these portfolios</h3>
+          <div class="pk-chart" data-draw="pPersonGantt" data-source="events"></div>
+          <p class="pk-empty" data-empty="ppgantt" hidden>No programs entered yet for these portfolios.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pk-sec" id="calendar" hidden>
+    <div class="pk-controls" style="margin-bottom:var(--cds-gap-md)">
+      <button class="pk-chipbtn on" type="button" data-kind="all">All</button>
+      <button class="pk-chipbtn" type="button" data-kind="Program">Programs</button>
+      <button class="pk-chipbtn" type="button" data-kind="Return">Returns due</button>
+      <select class="dash-select" data-draw="calPortfolio" aria-label="Portfolio" data-source="portfolios"></select>
+      <span class="pk-legend"><span><span class="pk-sw" data-sw="0"></span>Program</span><span><span class="pk-sw" data-sw="r"></span>Return due</span></span>
+    </div>
+    <div class="pk-row">
+      <div class="pk-main"><div class="pk-cal" id="calendar-grid" data-draw="calendar" data-source="events" style="min-height:300px"></div></div>
+      <aside class="pk-aside pk-card" id="calendar-list">
+        <h3 data-draw="dayTitle">—</h3>
+        <div class="pk-evlist" data-draw="dayList" data-source="events"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="pk-sec" id="gantt" hidden>
+    <div class="pk-card">
+      <div class="pk-cardhead">
+        <h2>All programs, 2027</h2>
+        <select class="dash-select" data-draw="ganttFilter" aria-label="Filter Gantt by FMS" data-source="portfolios"></select>
+      </div>
+      <div class="pk-legend" style="margin-bottom:var(--cds-gap-sm)"><span><span class="pk-sw" data-sw="Planned"></span>Planned</span><span><span class="pk-sw" data-sw="Ongoing"></span>Ongoing</span><span><span class="pk-sw" data-sw="Completed"></span>Completed</span><span><span class="pk-sw" data-sw="Postponed"></span>Postponed</span><span><span class="pk-sw" data-sw="Cancelled"></span>Cancelled</span></div>
+      <div class="pk-chart" data-draw="allGantt" data-source="events" style="min-height:120px"></div>
+      <p class="pk-empty" data-empty="allgantt" hidden>No programs entered yet. Each row added in the Programs tab becomes a bar here.</p>
+    </div>
+  </section>
+
+  <section class="pk-sec" id="workload" hidden>
+    <div class="pk-card">
+      <h2>Portfolios per MO</h2>
+      <p class="pk-muted" style="margin:0 0 var(--cds-gap-sm)">Counted from the Portfolios tab. Each MO has their own colour; the shade shows the role, from solid (1st) to light (MCH). Click a name to see their portfolios.</p>
+      <div class="pk-legend" style="margin-bottom:var(--cds-gap-sm)"><span><span class="pk-sw" data-sw="o0"></span>1st</span><span><span class="pk-sw" data-sw="o1"></span>2nd</span><span><span class="pk-sw" data-sw="o2"></span>3rd</span><span><span class="pk-sw" data-sw="o3"></span>MCH</span></div>
+      <div class="pk-chart" id="mo-chart" data-draw="moChart" data-source="mo personStats" style="min-height:400px"></div>
+    </div>
+    <div class="pk-card">
+      <h2>Who holds what</h2>
+      <div class="pk-tablewrap">
+        <table data-source="mo" data-row-key="MO">
+          <thead><tr><th data-field="MO">MO</th><th class="n" data-field="1st">1st</th><th class="n" data-field="2nd">2nd</th><th class="n" data-field="3rd">3rd</th><th class="n" data-field="MCH">MCH</th><th class="n" data-field="Total">Total</th><th data-field="Portfolios as 1st">As 1st</th><th data-field="Portfolios as 2nd / 3rd">As 2nd / 3rd</th><th data-field="Portfolios as MCH">As MCH</th></tr></thead>
+          <tbody data-draw="moTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// Minimal runtime so the dashboard code runs on GitHub Pages, reading the Google Sheet directly.
+(function () {
+  const SHEET_ID = '1PHXJFRAZwBy1GZozUi3rGQyI9-vDD68iZrfi-NKKb-Q';
+  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary'};
+  const loaders = {}, calcs = {}, calcOrder = [], draws = {}, onDataFns = [];
+  const state = {}; // id -> {status, data, message}
+  Object.keys(TABS).forEach((k) => { state[k] = {status: 'loading', data: []}; });
+  let calcCache = {};
+
+  function parseCSV(text) {
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.map((r) => { let e = r.length; while (e > 0 && r[e - 1] === '') e--; return r.slice(0, e); });
+  }
+
+  function calcValue(id) {
+    if (id in calcCache) return calcCache[id];
+    const c = calcs[id];
+    const inputs = c.inputs.map((i) => { const d = window.dash.data(i); return d.status === 'ok' ? d.data : null; });
+    if (inputs.some((x) => x === null)) return undefined;
+    try { calcCache[id] = c.fn(...inputs); } catch (e) { console.error(e); calcCache[id] = null; }
+    return calcCache[id];
+  }
+
+  function runAll() {
+    calcCache = {};
+    onDataFns.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    Object.keys(draws).forEach((n) => window.dash.draw(n));
+  }
+
+  window.dash = {
+    colors: ['#0D4FA0', '#0F766E', '#B7791F', '#7D3C98', '#C0392B', '#2E7D32'],
+    loader(id, o) { loaders[id] = o.fn; },
+    calc(id, o) { calcs[id] = o; calcOrder.push(id); },
+    data(id) {
+      if (calcs[id]) {
+        const anyErr = calcs[id].inputs.some((i) => window.dash.data(i).status === 'error');
+        if (anyErr) return {status: 'error', data: null};
+        const v = calcValue(id);
+        return v === undefined ? {status: 'loading', data: null} : {status: 'ok', data: v};
+      }
+      return state[id] || {status: 'missing', data: []};
+    },
+    draw(name, fn) {
+      if (fn) { draws[name] = fn; return; }
+      const f = draws[name]; if (!f) return;
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+        if (el.closest('[hidden]')) return;
+        try { typeof f === 'function' ? f(el) : (f.update || f.mount)(el); } catch (e) { console.error(name, e); }
+      });
+    },
+    onData(fn) { onDataFns.push(fn); try { fn(); } catch (e) {} },
+    setLink(id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} },
+    params() { return {}; }, setParams() {}, resetParams() {}, refresh() { load(); }
+  };
+
+  async function fetchTab(id) {
+    const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(TABS[id]) + '&t=' + Date.now();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    if (/^\s*</.test(text)) throw new Error('The sheet is not shared for viewing');
+    const values = parseCSV(text);
+    const out = loaders[id] ? loaders[id]({answer: {values}}) : values;
+    return out.rows || out;
+  }
+
+  async function load() {
+    const bar = document.getElementById('pk-status');
+    if (bar) bar.textContent = 'Loading latest data from Google Sheet…';
+    let failed = false;
+    await Promise.all(Object.keys(TABS).map(async (id) => {
+      try { state[id] = {status: 'ok', data: await fetchTab(id)}; }
+      catch (e) { failed = true; state[id] = {status: 'error', data: [], message: String(e.message || e)}; }
+    }));
+    runAll();
+    if (bar) {
+      const t = new Date();
+      bar.textContent = failed
+        ? 'Couldn\'t read the Google Sheet. Check that it is shared as "Anyone with the link can view".'
+        : 'Live from Google Sheet · updated ' + t.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+      bar.classList.toggle('err', failed);
+    }
+  }
+  window.PK_LOAD = load;
+
+  // Re-draw sections when tabs are shown, and on resize
+  new MutationObserver((muts) => {
+    const shown = muts.some((m) => m.target.classList && m.target.classList.contains('pk-sec') && m.oldValue !== null && !m.target.hidden);
+    if (shown) setTimeout(() => Object.keys(draws).forEach((n) => window.dash.draw(n)), 0);
+  }).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ['hidden'], attributeOldValue: true});
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => Object.keys(draws).forEach((n) => window.dash.draw(n)), 150); });
+  document.addEventListener('DOMContentLoaded', () => {
+    load();
+    setInterval(load, 5 * 60 * 1000);
+    const b = document.getElementById('pk-refresh'); if (b) b.addEventListener('click', load);
+  });
+})();
+
+</script>
+<script>
+
+dash.loader('leadership', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = ["Portfolios as FMS in charge"];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+dash.loader('portfolios', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = ["Team size"];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+dash.loader('kpi', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = ["Target", "Q1", "Q2", "Q3", "Q4", "Latest"];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+dash.loader('returns', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = [];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+dash.loader('programs', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = [];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+dash.loader('mo', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = ["1st", "2nd", "3rd", "MCH", "Total"];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+
+dash.calc('summary', {
+  title: 'Totals',
+  description: 'Counts of portfolios, MOs, programs, KPIs and returns in the sheet.',
+  inputs: ['portfolios', 'mo', 'programs', 'kpi', 'returns'],
+  fn: (portfolios, mo, programs, kpi, returns) => [{
+    portfolios: portfolios.length, mos: mo.length, programs: programs.length, kpis: kpi.length, returns: returns.length
+  }]
+});
+
+dash.calc('returnDates', {
+  title: 'Return due dates in 2027',
+  description: 'Every due date in 2027, from each return\'s first due date and frequency.',
+  inputs: ['returns'],
+  fn: (returns) => {
+    const parse = (s) => { s = String(s || '').trim(); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return [+m[3], +m[2] - 1, +m[1]]; m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return [+m[1], +m[2] - 1, +m[3]]; return null; };
+    const step = {Monthly: 1, Quarterly: 3, 'Half-yearly': 6, Yearly: 12};
+    const iso = (y, mo, d) => { const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); const dt = new Date(Date.UTC(y, mo, Math.min(d, last))); return dt.toISOString().slice(0, 10); };
+    const out = [];
+    returns.forEach((r) => {
+      const p = parse(r['First due date']); if (!p) return;
+      const k = step[r['Frequency']];
+      let y = p[0], mo = p[1];
+      if (!k) { const d = iso(y, mo, p[2]); if (d.startsWith('2027')) out.push({date: d, Portfolio: r['Portfolio'], 'Return / report': r['Return / report'], Frequency: r['Frequency'] || 'Once', 'Submit to': r['Submit to'] || '', PIC: r['PIC'] || ''}); return; }
+      let guard = 0;
+      while (y < 2027 && guard++ < 400) { mo += k; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; }
+      while (y === 2027 && guard++ < 400) { out.push({date: iso(y, mo, p[2]), Portfolio: r['Portfolio'], 'Return / report': r['Return / report'], Frequency: r['Frequency'], 'Submit to': r['Submit to'] || '', PIC: r['PIC'] || ''}); mo += k; y += Math.floor(mo / 12); mo = mo % 12; }
+    });
+    return out.sort((a, b) => a.date < b.date ? -1 : 1);
+  }
+});
+
+dash.calc('events', {
+  title: 'Calendar events 2027',
+  description: 'Programs (start to end date) and return due dates, combined for the calendar and Gantt charts.',
+  inputs: ['programs', 'returnDates'],
+  fn: (programs, returnDates) => {
+    const parse = (s) => { s = String(s || '').trim(); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3]; return null; };
+    const ev = [];
+    programs.forEach((p) => {
+      const s = parse(p['Start date']); if (!s) return;
+      let e = parse(p['End date']) || s; if (e < s) e = s;
+      ev.push({kind: 'Program', start: s, end: e, Portfolio: p['Portfolio'], title: p['Program / activity'], category: p['Category'] || '', status: p['Status'] || 'Planned', venue: p['Venue'] || '', pic: p['PIC'] || ''});
+    });
+    (returnDates || []).forEach((r) => ev.push({kind: 'Return', start: r.date, end: r.date, Portfolio: r.Portfolio, title: r['Return / report'], category: r.Frequency, status: '', venue: r['Submit to'], pic: r.PIC}));
+    return ev.sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+  }
+});
+
+dash.calc('personStats', {
+  title: 'FMS and MOs',
+  description: 'Each FMS and MO, with how many portfolios they hold as FMS in charge, 1st, 2nd, 3rd and MCH. Leadership comes first, then MOs A to Z; this order sets each person\'s colour.',
+  inputs: ['portfolios', 'leadership'],
+  fn: (portfolios, leadership) => {
+    const split = (v) => String(v || '').split('/').map((s) => s.trim()).filter(Boolean);
+    const map = new Map(), order = [];
+    const add = (n, role, group) => { if (!map.has(n)) { map.set(n, {Name: n, Role: role, Group: group, 'FMS in charge': 0, '1st': 0, '2nd': 0, '3rd': 0, MCH: 0, Total: 0}); order.push(n); } return map.get(n); };
+    leadership.forEach((l) => { if (l.Name) add(String(l.Name).trim(), l.Role, /^FMS/i.test(l.Role) ? 'FMS' : 'MO'); });
+    portfolios.forEach((r) => split(r['FMS in charge']).forEach((n) => { if (!map.has(n)) add(n, 'FMS', 'FMS'); }));
+    const cols = [['MO (1st)', '1st'], ['MO (2nd)', '2nd'], ['MO (3rd)', '3rd'], ['MCH MO', 'MCH']];
+    const mos = new Set();
+    portfolios.forEach((r) => cols.forEach(([c]) => split(r[c]).forEach((n) => { if (!map.has(n)) mos.add(n); })));
+    [...mos].sort().forEach((n) => add(n, 'Medical officer', 'MO'));
+    portfolios.forEach((r) => {
+      split(r['FMS in charge']).forEach((n) => { map.get(n)['FMS in charge']++; });
+      cols.forEach(([c, k]) => split(r[c]).forEach((n) => { const p = map.get(n); p[k]++; p.Total++; }));
+    });
+    return order.map((n) => map.get(n));
+  }
+});
+
+</script>
+<script>
+
+(function () {
+  const PK = window.PK = {sel: null, q: '', fms: '', calKind: 'all', calPort: '', day: null, ganttFms: ''};
+  PK.MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  PK.MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  PK.enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  PK.isoToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  PK.fmtDate = (iso) => { const p = iso.split('-'); return (+p[2]) + ' ' + PK.MON[+p[1] - 1] + ' ' + p[0]; };
+  PK.range = (e) => e.start === e.end ? PK.fmtDate(e.start) : PK.fmtDate(e.start) + ' – ' + PK.fmtDate(e.end);
+  PK.statusColor = (s) => ({Planned: dash.colors[0], Ongoing: dash.colors[1] || dash.colors[0], Completed: 'var(--color-ok)', Postponed: 'var(--color-warn)', Cancelled: 'var(--cds-chart-muted)'})[s] || dash.colors[0];
+  PK.kindColor = (k) => k === 'Return' ? 'var(--color-warn)' : dash.colors[0];
+  PK.el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  PK.mark = (e, src, field, where) => { e.setAttribute('data-source', src); e.setAttribute('data-field', field); if (where) e.setAttribute('data-where', where); return e; };
+  PK.unskel = (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); };
+  PK.matchFms = (p, f) => !f || String(p['FMS in charge'] || '').split('/').map((s) => s.trim()).includes(f) || (f === '__none' && !p['FMS in charge']);
+  PK.selected = () => { const d = dash.data('portfolios'); if (d.status !== 'ok' || !d.data.length) return null; return d.data.find((p) => p.Portfolio === PK.sel) || d.data[0]; };
+  PK.redrawDetail = () => ['plist', 'pName', 'pPeople', 'pTeam', 'pKpi', 'pReturns', 'pPrograms', 'pGantt'].forEach((n) => dash.draw(n));
+  PK.PAL = ['#0A2E5C', '#C0392B', '#0F766E', '#7D3C98', '#D35400', '#1F6FB2', '#B7791F', '#2E7D32', '#AD1457', '#00838F', '#5D4037', '#6A1B9A', '#C2185B', '#3949AB', '#827717', '#00695C', '#E65100', '#4E342E', '#1565C0', '#9E2A2B', '#558B2F', '#283593'];
+  PK.color = (name) => { const d = dash.data('personStats'); if (d.status !== 'ok' || !d.data) return '#6B7280'; const i = d.data.findIndex((p) => p.Name === String(name || '').trim()); return i < 0 ? '#6B7280' : PK.PAL[i % PK.PAL.length]; };
+  PK.initials = (name) => { const w = String(name || '').replace(/^DR\.?\s+/i, '').split(/[\s']+/).filter(Boolean); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || '?').slice(0, 2).toUpperCase(); };
+  PK.av = (name, small) => { const a = PK.el('span', 'pk-av' + (small ? ' sm' : ''), PK.initials(name)); a.style.setProperty('--pc', PK.color(name)); a.setAttribute('aria-hidden', 'true'); return a; };
+  PK.splitNames = (v) => String(v || '').split('/').map((s) => s.trim()).filter(Boolean);
+  PK.personBtn = (name) => { const b = PK.el('button', 'pk-person'); b.type = 'button'; b.style.setProperty('--pc', PK.color(name)); b.appendChild(PK.av(name, true)); b.appendChild(document.createTextNode(name)); b.addEventListener('click', (ev) => { ev.stopPropagation(); PK.openPerson(name); }); return b; };
+  PK.openPerson = (name) => { PK.person = name; PK.open('people'); ['peopleList', 'pHero', 'pStats', 'pPorts', 'pPersonGantt'].forEach((n) => dash.draw(n)); const t = document.getElementById('person-profile'); if (t && t.getBoundingClientRect().top > window.innerHeight * 0.8) t.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  PK.openPortfolio = (name) => { PK.sel = name; PK.fms = ''; PK.q = ''; document.querySelectorAll('.pk-search').forEach((i) => { i.value = ''; }); PK.open('portfolios'); dash.draw('fmsFilter'); PK.redrawDetail(); };
+  PK.showEmpty = (key, on) => document.querySelectorAll('[data-empty="' + key + '"]').forEach((e) => { e.hidden = !on; });
+
+  // Gantt drawing shared by the portfolio panel and the all-programs view
+  PK.gantt = (el, rows, opts) => {
+    el.replaceChildren();
+    if (!rows.length) return;
+    const W = Math.max(280, el.clientWidth || 600);
+    const narrow = W < 520;
+    const rowH = 24, top = 22;
+    const labelW = Math.min(narrow ? 120 : 260, Math.round(W * 0.36));
+    const H = top + rows.length * rowH + 6;
+    const x = d3.scaleUtc().domain([Date.UTC(2027, 0, 1), Date.UTC(2028, 0, 1)]).range([labelW, W - 6]);
+    const toD = (iso) => { const p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
+    const wrap = PK.el('div'); wrap.style.position = 'relative'; el.appendChild(wrap);
+    const svg = d3.select(wrap).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Gantt chart of ' + rows.length + ' programs across 2027');
+    const months = d3.range(12).map((m) => Date.UTC(2027, m, 1));
+    svg.append('g').selectAll('line').data(months).join('line')
+      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top - 4).attr('y2', H)
+      .style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(months).join('text')
+      .attr('x', (d, i) => (x(d) + x(i < 11 ? months[i + 1] : Date.UTC(2028, 0, 1))) / 2).attr('y', 12).attr('text-anchor', 'middle')
+      .text((d, i) => narrow ? PK.MON[i][0] : PK.MON[i]);
+    const today = PK.isoToday();
+    if (today.startsWith('2027')) svg.append('line').attr('x1', x(toD(today))).attr('x2', x(toD(today))).attr('y1', top - 4).attr('y2', H).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    const maxChars = Math.floor((labelW - 8) / 6.2);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => 'translate(0,' + (top + i * rowH) + ')');
+    g.append('text').attr('class', 'lbl').attr('x', 0).attr('y', rowH / 2 + 4)
+      .text((d) => { const t = (opts && opts.withPortfolio ? d.Portfolio + ': ' : '') + d.title; return t.length > maxChars ? t.slice(0, maxChars - 1) + '…' : t; });
+    const tip = PK.el('div', 'pk-tip'); tip.hidden = true; wrap.appendChild(tip);
+    g.append('rect').attr('x', (d) => x(toD(d.start))).attr('y', 5).attr('height', rowH - 10).attr('rx', 3)
+      .attr('width', (d) => Math.max(4, x(toD(d.end) + 864e5) - x(toD(d.start))))
+      .style('fill', (d) => PK.statusColor(d.status))
+      .style('cursor', 'pointer')
+      .on('pointerenter pointermove', function (ev, d) {
+        tip.replaceChildren(PK.el('b', null, d.title), PK.el('div', null, d.Portfolio), PK.el('div', null, PK.range(d)), PK.el('div', null, [d.status, d.category, d.venue].filter(Boolean).join(' · ')));
+        tip.hidden = false;
+        const r = wrap.getBoundingClientRect();
+        let lx = ev.clientX - r.left + 12; if (lx + 240 > W) lx = Math.max(0, lx - 260);
+        tip.style.left = lx + 'px'; tip.style.top = (ev.clientY - r.top + 12) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  };
+
+  // Tabs
+  const tabs = () => document.querySelectorAll('.pk-tab');
+  const open = (id) => {
+    tabs().forEach((b) => b.classList.toggle('on', b.getAttribute('data-tab') === id));
+    document.querySelectorAll('.pk-sec').forEach((s) => { s.hidden = s.id !== id; });
+    dash.setLink(id);
+  };
+  PK.open = open;
+  tabs().forEach((b) => b.addEventListener('click', () => open(b.getAttribute('data-tab'))));
+  const h = (location.hash || '').slice(1);
+  if (['portfolios', 'people', 'calendar', 'gantt', 'workload'].includes(h)) open(h);
+
+  document.querySelectorAll('.pk-search').forEach((i) => i.addEventListener('input', () => { PK.q = i.value.trim().toUpperCase(); dash.draw('plist'); }));
+  document.querySelectorAll('.pk-chipbtn').forEach((b) => b.addEventListener('click', () => {
+    PK.calKind = b.getAttribute('data-kind');
+    document.querySelectorAll('.pk-chipbtn').forEach((x) => x.classList.toggle('on', x === b));
+    ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n));
+  }));
+  dash.onData(() => {
+    document.querySelectorAll('.pk-sw').forEach((s) => {
+      const k = s.getAttribute('data-sw');
+      if (/^o\d$/.test(k)) { s.style.background = '#0D4FA0'; s.style.opacity = String([1, 0.72, 0.5, 0.3][+k[1]]); return; }
+      s.style.background = k === 'r' ? 'var(--color-warn)' : /^\d$/.test(k) ? dash.colors[+k] : PK.statusColor(k);
+    });
+  });
+})();
+
+(function () {
+  const PK = window.PK;
+
+  ['sumPort:portfolios', 'sumMo:mos', 'sumProg:programs', 'sumKpi:kpis', 'sumRet:returns'].forEach((pair) => {
+    const [name, field] = pair.split(':');
+    dash.draw(name, (el) => {
+      const s = dash.data('summary');
+      PK.unskel(el, s.status);
+      el.textContent = s.status === 'ok' && s.data && s.data[0] ? String(s.data[0][field]) : '—';
+    });
+  });
+
+  dash.draw('lead', (el) => {
+    const d = dash.data('leadership');
+    el.replaceChildren();
+    if (d.status !== 'ok') { const c = PK.el('div', 'pk-leadcard dash-skeleton'); c.style.minHeight = '64px'; if (d.status !== 'loading') { c.classList.remove('dash-skeleton'); c.textContent = d.status === 'error' ? 'Leadership didn\'t load.' : '—'; } el.appendChild(c); return; }
+    d.data.forEach((r) => {
+      const c = PK.el('button', 'pk-leadcard'); c.type = 'button';
+      c.style.setProperty('--pc', PK.color(r.Name));
+      c.appendChild(PK.av(r.Name));
+      const tx = PK.el('span', 'tx');
+      tx.appendChild(PK.mark(PK.el('span', 'pk-role', r.Role), 'leadership', 'Role', 'Role=' + PK.enc(r.Role)));
+      tx.appendChild(PK.mark(PK.el('span', 'pk-name', r.Name), 'leadership', 'Name', 'Role=' + PK.enc(r.Role)));
+      const n = r['Portfolios as FMS in charge'];
+      if (n != null) {
+        const s = PK.el('span', 'pk-muted');
+        s.appendChild(PK.mark(PK.el('span', 'pk-num', String(n)), 'leadership', 'Portfolios as FMS in charge', 'Role=' + PK.enc(r.Role)));
+        s.appendChild(document.createTextNode(n === 1 ? ' portfolio led' : ' portfolios led'));
+        tx.appendChild(s);
+      } else {
+        const ps = dash.data('personStats');
+        const me = ps.status === 'ok' && ps.data ? ps.data.find((p) => p.Name === r.Name) : null;
+        if (me) {
+          const s = PK.el('span', 'pk-muted');
+          s.appendChild(PK.mark(PK.el('span', 'pk-num', String(me.Total)), 'personStats', 'Total', 'Name=' + PK.enc(r.Name)));
+          s.appendChild(document.createTextNode(me.Total === 1 ? ' portfolio as MO' : ' portfolios as MO'));
+          tx.appendChild(s);
+        }
+      }
+      c.appendChild(tx);
+      c.addEventListener('click', () => PK.openPerson(r.Name));
+      el.appendChild(c);
+    });
+  });
+
+  const fmsOptions = (sel, current, onPick, allLabel) => {
+    const d = dash.data('portfolios');
+    const set = new Set();
+    let none = false;
+    (d.status === 'ok' ? d.data : []).forEach((p) => { const f = String(p['FMS in charge'] || ''); if (!f) none = true; f.split('/').map((s) => s.trim()).filter(Boolean).forEach((x) => set.add(x)); });
+    const opts = [new Option(allLabel, '')].concat([...set].sort().map((f) => new Option(f, f)));
+    if (none) opts.push(new Option('FMS not assigned', '__none'));
+    sel.replaceChildren(...opts);
+    sel.value = current;
+    sel.onchange = () => onPick(sel.value);
+  };
+  dash.draw('fmsFilter', (sel) => fmsOptions(sel, PK.fms, (v) => { PK.fms = v; dash.draw('plist'); }, 'All FMS'));
+  dash.draw('ganttFilter', (sel) => fmsOptions(sel, PK.ganttFms, (v) => { PK.ganttFms = v; dash.draw('allGantt'); }, 'All FMS'));
+
+  dash.draw('plist', (el) => {
+    const d = dash.data('portfolios');
+    PK.unskel(el, d.status);
+    el.replaceChildren();
+    if (d.status !== 'ok') { if (d.status === 'error') el.appendChild(PK.el('p', 'pk-empty', 'Portfolios didn\'t load.')); return; }
+    const ev = dash.data('events'), kp = dash.data('kpi');
+    const cur = PK.selected();
+    const q = PK.q;
+    d.data.filter((p) => PK.matchFms(p, PK.fms)).filter((p) => !q || [p.Portfolio, p['FMS in charge'], p['MO (1st)'], p['MO (2nd)'], p['MO (3rd)'], p['MCH MO'], p['Team members']].join(' ').toUpperCase().includes(q))
+      .forEach((p) => {
+        const b = PK.el('button', 'pk-pbtn' + (cur && cur.Portfolio === p.Portfolio ? ' on' : ''));
+        b.type = 'button';
+        b.appendChild(PK.mark(PK.el('span', 't', p.Portfolio), 'portfolios', 'Portfolio', 'Portfolio=' + PK.enc(p.Portfolio)));
+        const nProg = ev.status === 'ok' && ev.data ? ev.data.filter((e) => e.kind === 'Program' && e.Portfolio === p.Portfolio).length : 0;
+        const nKpi = kp.status === 'ok' ? kp.data.filter((k) => k.Portfolio === p.Portfolio).length : 0;
+        const sub = PK.el('span', 's');
+        const fl = PK.splitNames(p['FMS in charge']);
+        if (fl.length) fl.forEach((f) => { const dt = PK.el('span', 'pk-dot'); dt.style.setProperty('--pc', PK.color(f)); sub.appendChild(dt); sub.appendChild(document.createTextNode(f)); });
+        else sub.appendChild(document.createTextNode('FMS not assigned'));
+        sub.appendChild(document.createTextNode(' · ' + nKpi + ' KPI · ' + nProg + ' programs'));
+        b.appendChild(sub);
+        b.addEventListener('click', () => {
+          PK.sel = p.Portfolio; PK.redrawDetail();
+          const det = document.getElementById('portfolio-detail');
+          if (det && det.getBoundingClientRect().top > window.innerHeight * 0.8) det.scrollIntoView({behavior: 'smooth', block: 'start'});
+        });
+        el.appendChild(b);
+      });
+    if (!el.children.length) el.appendChild(PK.el('p', 'pk-empty', 'No portfolio matches.'));
+  });
+
+  dash.draw('pName', (el) => { const p = PK.selected(); el.textContent = p ? p.Portfolio : '—'; });
+
+  dash.draw('pPeople', (el) => {
+    const p = PK.selected();
+    el.replaceChildren();
+    if (!p) return;
+    const w = 'Portfolio=' + PK.enc(p.Portfolio);
+    [['FMS in charge', 'FMS in charge'], ['MO (1st)', '1st person'], ['MO (2nd)', '2nd person'], ['MO (3rd)', '3rd person'], ['MCH MO', 'MCH MO']].forEach(([f, label]) => {
+      const box = PK.el('div');
+      box.appendChild(PK.el('div', 'pk-role', label));
+      const v = p[f];
+      if (v) { const wr = PK.mark(PK.el('div', 'pk-chips'), 'portfolios', f, w); PK.splitNames(v).forEach((n) => wr.appendChild(PK.personBtn(n))); box.appendChild(wr); }
+      else box.appendChild(PK.el('div', 'pk-muted', f === 'FMS in charge' ? 'Not assigned' : '—'));
+      el.appendChild(box);
+    });
+  });
+
+  dash.draw('pTeam', (el) => {
+    const p = PK.selected();
+    el.replaceChildren();
+    if (!p) { PK.showEmpty('team', false); return; }
+    const list = String(p['Team members'] || '').split('\n').map((s) => s.trim()).filter(Boolean);
+    list.forEach((m) => el.appendChild(PK.el('span', 'pk-chip', m)));
+    PK.showEmpty('team', !list.length);
+  });
+
+  const cell = (tr, text, cls) => { const td = PK.el('td', cls || null, text == null || text === '' ? '—' : String(text)); tr.appendChild(td); return td; };
+
+  dash.draw('pKpi', (tb) => {
+    const p = PK.selected(), d = dash.data('kpi');
+    tb.replaceChildren();
+    if (!p || d.status !== 'ok') { PK.showEmpty('kpi', false); return; }
+    const rows = d.data.filter((k) => k.Portfolio === p.Portfolio);
+    rows.forEach((k) => {
+      const tr = PK.el('tr'); tr.setAttribute('data-key', PK.enc(k.Portfolio) + ',' + PK.enc(k['KPI / indicator']));
+      cell(tr, k['KPI / indicator']); cell(tr, k.Target, 'n'); cell(tr, k.Unit);
+      ['Q1', 'Q2', 'Q3', 'Q4', 'Latest'].forEach((q) => cell(tr, k[q], 'n'));
+      const st = cell(tr, k.Status);
+      if (k.Status === 'Met') st.className = 'pk-ok'; else if (k.Status === 'Not met') st.className = 'pk-bad';
+      tb.appendChild(tr);
+    });
+    PK.showEmpty('kpi', !rows.length);
+  });
+
+  dash.draw('pReturns', (tb) => {
+    const p = PK.selected(), d = dash.data('returns'), rd = dash.data('returnDates');
+    tb.replaceChildren();
+    if (!p || d.status !== 'ok') { PK.showEmpty('returns', false); return; }
+    const today = PK.isoToday();
+    const rows = d.data.filter((r) => r.Portfolio === p.Portfolio);
+    rows.forEach((r) => {
+      const tr = PK.el('tr'); tr.setAttribute('data-key', PK.enc(r.Portfolio) + ',' + PK.enc(r['Return / report']));
+      cell(tr, r['Return / report']); cell(tr, r.Frequency);
+      const nx = rd.status === 'ok' && rd.data ? rd.data.find((x) => x.Portfolio === r.Portfolio && x['Return / report'] === r['Return / report'] && x.date >= today) : null;
+      cell(tr, nx ? PK.fmtDate(nx.date) : '');
+      cell(tr, r['Submit to']); cell(tr, r.PIC);
+      tb.appendChild(tr);
+    });
+    PK.showEmpty('returns', !rows.length);
+  });
+
+  dash.draw('pPrograms', (tb) => {
+    const p = PK.selected(), d = dash.data('programs'), ev = dash.data('events');
+    tb.replaceChildren();
+    if (!p || d.status !== 'ok') { PK.showEmpty('programs', false); return; }
+    const rows = d.data.filter((r) => r.Portfolio === p.Portfolio);
+    rows.forEach((r) => {
+      const tr = PK.el('tr'); tr.setAttribute('data-key', PK.enc(r.Portfolio) + ',' + PK.enc(r['Program / activity']));
+      cell(tr, r['Program / activity']); cell(tr, r.Category);
+      const e = ev.status === 'ok' && ev.data ? ev.data.find((x) => x.kind === 'Program' && x.Portfolio === r.Portfolio && x.title === r['Program / activity']) : null;
+      cell(tr, e ? PK.range(e) : (r['Start date'] || ''));
+      cell(tr, r.Venue); cell(tr, r.PIC);
+      const st = cell(tr, r.Status || 'Planned');
+      st.style.color = r.Status === 'Completed' ? 'var(--color-ok)' : r.Status === 'Cancelled' ? 'var(--color-fg-muted)' : r.Status === 'Postponed' ? 'var(--color-warn)' : '';
+      tb.appendChild(tr);
+    });
+    PK.showEmpty('programs', !rows.length);
+  });
+
+  dash.draw('pGantt', (el) => {
+    const p = PK.selected(), ev = dash.data('events');
+    if (!p || ev.status !== 'ok' || !ev.data) { el.replaceChildren(); PK.showEmpty('pgantt', false); return; }
+    const rows = ev.data.filter((e) => e.kind === 'Program' && e.Portfolio === p.Portfolio);
+    PK.gantt(el, rows, {});
+    PK.showEmpty('pgantt', !rows.length);
+  });
+
+  dash.draw('allGantt', (el) => {
+    const ev = dash.data('events'), pf = dash.data('portfolios');
+    if (ev.status !== 'ok' || !ev.data) { el.replaceChildren(); PK.showEmpty('allgantt', false); return; }
+    const okP = new Set((pf.status === 'ok' ? pf.data : []).filter((p) => PK.matchFms(p, PK.ganttFms)).map((p) => p.Portfolio));
+    const rows = ev.data.filter((e) => e.kind === 'Program' && (!PK.ganttFms || okP.has(e.Portfolio)))
+      .sort((a, b) => a.Portfolio < b.Portfolio ? -1 : a.Portfolio > b.Portfolio ? 1 : a.start < b.start ? -1 : 1);
+    PK.gantt(el, rows, {withPortfolio: true});
+    PK.showEmpty('allgantt', !rows.length);
+  });
+
+  // Calendar
+  dash.draw('calPortfolio', (sel) => {
+    const d = dash.data('portfolios');
+    sel.replaceChildren(new Option('All portfolios', ''), ...(d.status === 'ok' ? d.data : []).map((p) => new Option(p.Portfolio, p.Portfolio)));
+    sel.value = PK.calPort;
+    sel.onchange = () => { PK.calPort = sel.value; ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n)); };
+  });
+  PK.calEvents = () => {
+    const ev = dash.data('events');
+    if (ev.status !== 'ok' || !ev.data) return null;
+    return ev.data.filter((e) => (PK.calKind === 'all' || e.kind === PK.calKind) && (!PK.calPort || e.Portfolio === PK.calPort));
+  };
+
+  dash.draw('calendar', (el) => {
+    const evs = PK.calEvents();
+    el.replaceChildren();
+    if (!evs) { const ev = dash.data('events'); if (ev.status === 'error') el.appendChild(PK.el('p', 'pk-empty', 'Calendar didn\'t load.')); return; }
+    const today = PK.isoToday();
+    for (let m = 0; m < 12; m++) {
+      const box = PK.el('div', 'pk-month');
+      const h = PK.el('h3'); h.appendChild(PK.el('span', null, PK.MONTHS[m] + ' 2027'));
+      const ms = '2027-' + String(m + 1).padStart(2, '0') + '-01', me = '2027-' + String(m + 1).padStart(2, '0') + '-31';
+      const cnt = evs.filter((e) => e.start <= me && e.end >= ms).length;
+      if (cnt) h.appendChild(PK.el('span', 'pk-muted', cnt + (cnt === 1 ? ' item' : ' items')));
+      box.appendChild(h);
+      const grid = PK.el('div', 'pk-days');
+      ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach((w) => grid.appendChild(PK.el('div', 'pk-wd', w)));
+      const lead = (new Date(Date.UTC(2027, m, 1)).getUTCDay() + 6) % 7;
+      for (let i = 0; i < lead; i++) grid.appendChild(PK.el('div'));
+      const days = new Date(Date.UTC(2027, m + 1, 0)).getUTCDate();
+      for (let d = 1; d <= days; d++) {
+        const k = '2027-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const here = evs.filter((e) => e.start <= k && k <= e.end);
+        const b = PK.el('button', 'pk-day' + (k === today ? ' today' : '') + (PK.day === k ? ' sel' : '') + (here.length ? ' has' : ''), String(d));
+        b.type = 'button';
+        if (here.length) { const prog = here.find((e) => e.kind === 'Program'); b.style.background = prog ? PK.statusColor(prog.status) : PK.kindColor('Return'); }
+        b.setAttribute('aria-label', PK.fmtDate(k) + (here.length ? ': ' + here.map((e) => e.title).join(', ') : ''));
+        b.addEventListener('click', () => { PK.day = PK.day === k ? null : k; ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n)); });
+        grid.appendChild(b);
+      }
+      box.appendChild(grid);
+      el.appendChild(box);
+    }
+  });
+
+  dash.draw('dayTitle', (el) => { el.textContent = PK.day ? PK.fmtDate(PK.day) : 'Upcoming'; });
+
+  dash.draw('dayList', (el) => {
+    const evs = PK.calEvents();
+    el.replaceChildren();
+    if (!evs) return;
+    const today = PK.isoToday();
+    const list = PK.day ? evs.filter((e) => e.start <= PK.day && PK.day <= e.end) : evs.filter((e) => e.end >= (today < '2027-01-01' ? '2027-01-01' : today)).slice(0, 12);
+    list.forEach((e) => {
+      const row = PK.el('div', 'pk-ev');
+      const p = e.start.split('-');
+      const d = PK.el('div', 'd'); d.style.background = e.kind === 'Program' ? PK.statusColor(e.status) : PK.kindColor('Return');
+      d.appendChild(PK.el('b', null, String(+p[2]))); d.appendChild(document.createTextNode(PK.MON[+p[1] - 1]));
+      const b = PK.el('div', 'b');
+      b.appendChild(PK.el('span', 't', e.title));
+      b.appendChild(PK.el('span', 'pk-muted', e.Portfolio + ' · ' + (e.kind === 'Return' ? 'Return due' + (e.venue ? ' to ' + e.venue : '') : PK.range(e) + (e.status ? ' · ' + e.status : ''))));
+      if (e.pic) b.appendChild(PK.el('span', 'pk-muted', 'PIC: ' + e.pic));
+      row.appendChild(d); row.appendChild(b);
+      el.appendChild(row);
+    });
+    if (!list.length) el.appendChild(PK.el('p', 'pk-empty', PK.day ? 'Nothing on this date.' : 'Nothing scheduled yet. Programs and returns added in the Google Sheet appear here and on the calendar.'));
+  });
+
+  // MO workload
+  dash.draw('moChart', (el) => {
+    const d = dash.data('mo');
+    el.replaceChildren();
+    if (d.status !== 'ok') { if (d.status === 'error') el.appendChild(PK.el('p', 'pk-empty', 'MO counts didn\'t load.')); return; }
+    const keys = ['1st', '2nd', '3rd', 'MCH'];
+    const rows = d.data.slice().sort((a, b) => (b.Total || 0) - (a.Total || 0) || (a.MO < b.MO ? -1 : 1));
+    const W = Math.max(280, el.clientWidth || 600), rowH = 26, top = 4;
+    const H = top + rows.length * rowH + 22;
+    const wrap = PK.el('div'); wrap.style.position = 'relative'; el.appendChild(wrap);
+    const svg = d3.select(wrap).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Stacked bars of portfolios held by each MO as 1st, 2nd, 3rd and MCH');
+    const tmp = svg.append('text').attr('class', 'lbl');
+    let labelW = 0; rows.forEach((r) => { tmp.text(r.MO); labelW = Math.max(labelW, tmp.node().getComputedTextLength()); }); tmp.remove();
+    labelW = Math.min(labelW + 10, W * 0.4);
+    const max = d3.max(rows, (r) => r.Total) || 1;
+    const x = d3.scaleLinear().domain([0, max]).range([labelW, W - 28]);
+    svg.append('g').attr('transform', 'translate(0,' + (top + rows.length * rowH) + ')').call(d3.axisBottom(x).ticks(Math.min(max, 8)).tickFormat(d3.format('d'))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-axis)'));
+    const tip = PK.el('div', 'pk-tip'); tip.hidden = true; wrap.appendChild(tip);
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => 'translate(0,' + (top + i * rowH) + ')');
+    g.append('text').attr('class', 'lbl').attr('x', labelW - 8).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').style('font-weight', 600).style('fill', (r) => PK.color(r.MO)).text((r) => r.MO);
+    g.each(function (r) {
+      let acc = 0;
+      keys.forEach((k, i) => {
+        const v = r[k] || 0; if (!v) return;
+        d3.select(this).append('rect').attr('x', x(acc)).attr('y', 4).attr('height', rowH - 8).attr('width', Math.max(0, x(acc + v) - x(acc) - 1)).style('fill', PK.color(r.MO)).style('opacity', [1, 0.72, 0.5, 0.3][i]);
+        acc += v;
+      });
+      d3.select(this).append('text').attr('class', 'lbl').attr('x', x(acc) + 4).attr('y', rowH / 2 + 4).text(r.Total);
+    });
+    g.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('click', (ev, r) => PK.openPerson(r.MO))
+      .on('pointerenter pointermove', function (ev, r) {
+        tip.replaceChildren(PK.el('b', null, r.MO), PK.el('div', null, '1st: ' + r['1st'] + ' · 2nd: ' + r['2nd'] + ' · 3rd: ' + r['3rd'] + ' · MCH: ' + r.MCH), PK.el('div', null, 'Total: ' + r.Total));
+        tip.hidden = false;
+        const b = wrap.getBoundingClientRect();
+        let lx = ev.clientX - b.left + 12; if (lx + 240 > W) lx = Math.max(0, lx - 260);
+        tip.style.left = lx + 'px'; tip.style.top = (ev.clientY - b.top + 12) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('moTable', (tb) => {
+    const d = dash.data('mo');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.slice().sort((a, b) => (b.Total || 0) - (a.Total || 0) || (a.MO < b.MO ? -1 : 1)).forEach((r) => {
+      const tr = PK.el('tr'); tr.setAttribute('data-key', PK.enc(r.MO));
+      const nm = PK.el('td'); nm.appendChild(PK.personBtn(r.MO)); tr.appendChild(nm);
+      ['1st', '2nd', '3rd', 'MCH', 'Total'].forEach((k) => cell(tr, r[k], 'n'));
+      cell(tr, r['Portfolios as 1st']); cell(tr, r['Portfolios as 2nd / 3rd']); cell(tr, r['Portfolios as MCH']);
+      tb.appendChild(tr);
+    });
+  });
+  const ROLES = [['FMS in charge', 'FMS in charge'], ['MO (1st)', '1st person'], ['MO (2nd)', '2nd person'], ['MO (3rd)', '3rd person'], ['MCH MO', 'MCH MO']];
+  PK.curPerson = () => { const d = dash.data('personStats'); if (d.status !== 'ok' || !d.data || !d.data.length) return null; return d.data.find((p) => p.Name === PK.person) || d.data[0]; };
+  PK.personPortfolios = (name) => { const d = dash.data('portfolios'); if (d.status !== 'ok') return []; return d.data.filter((p) => ROLES.some(([f]) => PK.splitNames(p[f]).includes(name))); };
+
+  dash.draw('peopleList', (el) => {
+    const d = dash.data('personStats');
+    PK.unskel(el, d.status);
+    el.replaceChildren();
+    if (d.status !== 'ok' || !d.data) { if (d.status === 'error') el.appendChild(PK.el('p', 'pk-empty', 'People didn\'t load.')); return; }
+    const cur = PK.curPerson();
+    [['FMS', 'Family Medicine Specialists'], ['MO', 'Medical officers']].forEach(([g, label]) => {
+      const rows = d.data.filter((p) => p.Group === g);
+      if (!rows.length) return;
+      el.appendChild(PK.el('div', 'pk-pgroup', label));
+      rows.forEach((p) => {
+        const b = PK.el('button', 'pk-prow' + (cur && cur.Name === p.Name ? ' on' : '')); b.type = 'button';
+        b.style.setProperty('--pc', PK.color(p.Name));
+        b.appendChild(PK.av(p.Name, true));
+        const tx = PK.el('span', 'tx');
+        tx.appendChild(PK.mark(PK.el('span', 'pk-name', p.Name), 'personStats', 'Name', 'Name=' + PK.enc(p.Name)));
+        tx.appendChild(PK.el('span', 'pk-muted', p.Role));
+        b.appendChild(tx);
+        const n = g === 'FMS' ? p['FMS in charge'] : p.Total;
+        b.appendChild(PK.mark(PK.el('span', 'cnt', String(n)), 'personStats', g === 'FMS' ? 'FMS in charge' : 'Total', 'Name=' + PK.enc(p.Name)));
+        b.addEventListener('click', () => PK.openPerson(p.Name));
+        el.appendChild(b);
+      });
+    });
+  });
+
+  dash.draw('pHero', (el) => {
+    const p = PK.curPerson();
+    el.replaceChildren();
+    if (!p) return;
+    const h = PK.el('div', 'pk-phero'); h.style.setProperty('--pc', PK.color(p.Name));
+    const a = PK.el('span', 'pk-av', PK.initials(p.Name)); h.appendChild(a);
+    const tx = PK.el('div');
+    tx.appendChild(PK.el('div', 'r', p.Role));
+    tx.appendChild(PK.mark(PK.el('h2', null, p.Name), 'personStats', 'Name', 'Name=' + PK.enc(p.Name)));
+    h.appendChild(tx);
+    el.appendChild(h);
+  });
+
+  dash.draw('pStats', (el) => {
+    const p = PK.curPerson();
+    el.replaceChildren();
+    if (!p) return;
+    const items = [['FMS in charge', 'FMS in charge'], ['1st', 'As 1st'], ['2nd', 'As 2nd'], ['3rd', 'As 3rd'], ['MCH', 'As MCH'], ['Total', 'Total as MO']]
+      .filter(([f]) => f !== 'FMS in charge' || p.Group === 'FMS' || p['FMS in charge'] > 0)
+      .filter(([f]) => p.Group !== 'FMS' || f === 'FMS in charge' || p.Total > 0);
+    items.forEach(([f, label]) => {
+      const c = PK.el('div', 'pk-stat'); c.style.setProperty('--pc', PK.color(p.Name));
+      c.appendChild(PK.mark(PK.el('b', null, String(p[f])), 'personStats', f, 'Name=' + PK.enc(p.Name)));
+      c.appendChild(PK.el('span', 'pk-muted', label));
+      el.appendChild(c);
+    });
+  });
+
+  dash.draw('pPorts', (el) => {
+    const p = PK.curPerson(), d = dash.data('portfolios');
+    el.replaceChildren();
+    if (!p || d.status !== 'ok') { PK.showEmpty('pports', false); return; }
+    let any = false;
+    ROLES.forEach(([f, label]) => {
+      const list = d.data.filter((r) => PK.splitNames(r[f]).includes(p.Name));
+      if (!list.length) return;
+      any = true;
+      const g = PK.el('div', 'pk-rolegrp');
+      g.appendChild(PK.el('div', 'pk-role', label + ' · ' + list.length));
+      const chips = PK.el('div', 'pk-chips');
+      list.forEach((r) => {
+        const b = PK.mark(PK.el('button', 'pk-pchip', r.Portfolio), 'portfolios', 'Portfolio', 'Portfolio=' + PK.enc(r.Portfolio)); b.type = 'button';
+        b.style.borderLeft = '4px solid ' + PK.color(p.Name);
+        b.addEventListener('click', () => PK.openPortfolio(r.Portfolio));
+        chips.appendChild(b);
+      });
+      g.appendChild(chips);
+      el.appendChild(g);
+    });
+    PK.showEmpty('pports', !any);
+  });
+
+  dash.draw('pPersonGantt', (el) => {
+    const p = PK.curPerson(), ev = dash.data('events');
+    if (!p || ev.status !== 'ok' || !ev.data) { el.replaceChildren(); PK.showEmpty('ppgantt', false); return; }
+    const names = new Set(PK.personPortfolios(p.Name).map((r) => r.Portfolio));
+    const rows = ev.data.filter((e) => e.kind === 'Program' && names.has(e.Portfolio)).sort((a, b) => a.start < b.start ? -1 : 1);
+    PK.gantt(el, rows, {withPortfolio: true});
+    PK.showEmpty('ppgantt', !rows.length);
+  });
+})();
+
+</script>
+</body>
+</html>
