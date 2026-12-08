@@ -130,6 +130,11 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 .pk-stat{border:1px solid var(--color-border-line);border-top:3px solid var(--pc,#888);border-radius:var(--cds-radius);padding:8px 10px;background:var(--color-panel)}
 .pk-stat b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
 .pk-rolegrp{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--cds-gap-md)}
+.pk-day.blk{outline:2px dashed #F7C566;outline-offset:-3px}
+.pk-swblk{background:#fff;outline:2px dashed #B7791F;outline-offset:-2px}
+.pk-blocktag{display:inline-block;align-self:flex-start;font-size:11px;font-weight:600;color:#fff;background:#7D3C98;border-radius:999px;padding:1px 8px}
+.pk-warnline{font-size:11px;font-weight:600;color:var(--color-bad)}
+.pk-holline{font-size:11px;color:var(--color-warn)}
 .pk a{color:inherit}
 @media print{.pk-sec[hidden]{display:block!important}.pk-tabs{display:none}.pk-sec{break-before:page}}
 </style>
@@ -249,8 +254,9 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
       <button class="pk-chipbtn on" type="button" data-kind="all">All</button>
       <button class="pk-chipbtn" type="button" data-kind="Program">Programs</button>
       <button class="pk-chipbtn" type="button" data-kind="Return">Returns due</button>
+      <button class="pk-chipbtn" type="button" data-kind="Special">Holidays &amp; events</button>
       <select class="dash-select" data-draw="calPortfolio" aria-label="Portfolio" data-source="portfolios"></select>
-      <span class="pk-legend"><span><span class="pk-sw" data-sw="0"></span>Program</span><span><span class="pk-sw" data-sw="r"></span>Return due</span></span>
+      <span class="pk-legend"><span><span class="pk-sw" data-sw="0"></span>Program</span><span><span class="pk-sw" data-sw="r"></span>Return due</span><span><span class="pk-sw" data-sw="h"></span>Public holiday</span><span><span class="pk-sw" data-sw="f"></span>FMS event</span><span><span class="pk-sw pk-swblk"></span>Blocked</span></span>
     </div>
     <div class="pk-row">
       <div class="pk-main"><div class="pk-cal" id="calendar-grid" data-draw="calendar" data-source="events" style="min-height:300px"></div></div>
@@ -267,7 +273,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
         <h2>All programs, 2027</h2>
         <select class="dash-select" data-draw="ganttFilter" aria-label="Filter Gantt by FMS" data-source="portfolios"></select>
       </div>
-      <div class="pk-legend" style="margin-bottom:var(--cds-gap-sm)"><span><span class="pk-sw" data-sw="Planned"></span>Planned</span><span><span class="pk-sw" data-sw="Ongoing"></span>Ongoing</span><span><span class="pk-sw" data-sw="Completed"></span>Completed</span><span><span class="pk-sw" data-sw="Postponed"></span>Postponed</span><span><span class="pk-sw" data-sw="Cancelled"></span>Cancelled</span></div>
+      <div class="pk-legend" style="margin-bottom:var(--cds-gap-sm)"><span><span class="pk-sw" data-sw="Planned"></span>Planned</span><span><span class="pk-sw" data-sw="Ongoing"></span>Ongoing</span><span><span class="pk-sw" data-sw="Completed"></span>Completed</span><span><span class="pk-sw" data-sw="Postponed"></span>Postponed</span><span><span class="pk-sw" data-sw="Cancelled"></span>Cancelled</span><span><span class="pk-sw" data-sw="b"></span>Blocked dates (FMSC)</span><span><span class="pk-sw" data-sw="h"></span>Public holiday</span></div>
       <div class="pk-chart" data-draw="allGantt" data-source="events" style="min-height:120px"></div>
       <p class="pk-empty" data-empty="allgantt" hidden>No programs entered yet. Each row added in the Programs tab becomes a bar here.</p>
     </div>
@@ -298,7 +304,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 // Minimal runtime so the dashboard code runs on GitHub Pages, reading the Google Sheet directly.
 (function () {
   const SHEET_ID = '1PHXJFRAZwBy1GZozUi3rGQyI9-vDD68iZrfi-NKKb-Q';
-  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary'};
+  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary', holidays: 'Holidays & Events'};
   const loaders = {}, calcs = {}, calcOrder = [], draws = {}, onDataFns = [];
   const state = {}; // id -> {status, data, message}
   Object.keys(TABS).forEach((k) => { state[k] = {status: 'loading', data: []}; });
@@ -491,6 +497,27 @@ dash.loader('returns', {
     return {columns: cols, rows};
   }
 });
+dash.loader('holidays', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = [];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
 dash.loader('programs', {
   description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
   fn: ({answer}) => {
@@ -567,16 +594,25 @@ dash.calc('returnDates', {
 
 dash.calc('events', {
   title: 'Calendar events 2027',
-  description: 'Programs (start to end date) and return due dates, combined for the calendar and Gantt charts.',
-  inputs: ['programs', 'returnDates'],
-  fn: (programs, returnDates) => {
+  description: 'Programs (start to end date), return due dates, public holidays and FMS events, combined for the calendar and Gantt charts. Programs that overlap a blocked date are flagged.',
+  inputs: ['programs', 'returnDates', 'holidays'],
+  fn: (programs, returnDates, holidays) => {
     const parse = (s) => { s = String(s || '').trim(); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3]; return null; };
-    const ev = [];
+    const ev = [], special = [];
+    (holidays || []).forEach((h) => {
+      const s = parse(h['Start date']); if (!s) return;
+      let e = parse(h['End date']) || s; if (e < s) e = s;
+      const t = String(h['Type'] || '');
+      special.push({kind: /holiday/i.test(t) ? 'Holiday' : 'FMS event', start: s, end: e, Portfolio: '', title: h['Name'], category: t, status: '', venue: h['Scope'] || '', pic: '', block: String(h['Block programs']).trim().toLowerCase() === 'yes', note: h['Notes'] || ''});
+    });
     programs.forEach((p) => {
       const s = parse(p['Start date']); if (!s) return;
       let e = parse(p['End date']) || s; if (e < s) e = s;
-      ev.push({kind: 'Program', start: s, end: e, Portfolio: p['Portfolio'], title: p['Program / activity'], category: p['Category'] || '', status: p['Status'] || 'Planned', venue: p['Venue'] || '', pic: p['PIC'] || ''});
+      const clash = special.filter((x) => x.block && x.start <= e && x.end >= s).map((x) => x.title);
+      const hol = special.filter((x) => x.kind === 'Holiday' && x.start <= e && x.end >= s).map((x) => x.title);
+      ev.push({kind: 'Program', start: s, end: e, Portfolio: p['Portfolio'], title: p['Program / activity'], category: p['Category'] || '', status: p['Status'] || 'Planned', venue: p['Venue'] || '', pic: p['PIC'] || '', clash: clash.join(', '), holiday: hol.join(', ')});
     });
+    special.forEach((x) => ev.push(x));
     (returnDates || []).forEach((r) => ev.push({kind: 'Return', start: r.date, end: r.date, Portfolio: r.Portfolio, title: r['Return / report'], category: r.Frequency, status: '', venue: r['Submit to'], pic: r.PIC}));
     return ev.sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
   }
@@ -616,7 +652,8 @@ dash.calc('personStats', {
   PK.fmtDate = (iso) => { const p = iso.split('-'); return (+p[2]) + ' ' + PK.MON[+p[1] - 1] + ' ' + p[0]; };
   PK.range = (e) => e.start === e.end ? PK.fmtDate(e.start) : PK.fmtDate(e.start) + ' – ' + PK.fmtDate(e.end);
   PK.statusColor = (s) => ({Planned: dash.colors[0], Ongoing: dash.colors[1] || dash.colors[0], Completed: 'var(--color-ok)', Postponed: 'var(--color-warn)', Cancelled: 'var(--cds-chart-muted)'})[s] || dash.colors[0];
-  PK.kindColor = (k) => k === 'Return' ? 'var(--color-warn)' : dash.colors[0];
+  PK.kindColor = (k) => k === 'Return' ? 'var(--color-warn)' : k === 'Holiday' ? '#C0392B' : k === 'FMS event' ? '#7D3C98' : dash.colors[0];
+  PK.isSpecial = (e) => e.kind === 'Holiday' || e.kind === 'FMS event';
   PK.el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   PK.mark = (e, src, field, where) => { e.setAttribute('data-source', src); e.setAttribute('data-field', field); if (where) e.setAttribute('data-where', where); return e; };
   PK.unskel = (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); };
@@ -654,6 +691,14 @@ dash.calc('personStats', {
     svg.append('g').selectAll('text').data(months).join('text')
       .attr('x', (d, i) => (x(d) + x(i < 11 ? months[i + 1] : Date.UTC(2028, 0, 1))) / 2).attr('y', 12).attr('text-anchor', 'middle')
       .text((d, i) => narrow ? PK.MON[i][0] : PK.MON[i]);
+    const allEv = (dash.data('events').data || []);
+    const blocked = allEv.filter((e) => e.block);
+    svg.append('g').selectAll('rect').data(blocked).join('rect')
+      .attr('x', (e) => x(toD(e.start))).attr('width', (e) => Math.max(3, x(toD(e.end) + 864e5) - x(toD(e.start))))
+      .attr('y', top - 4).attr('height', H - top + 4).style('fill', '#7D3C98').style('opacity', 0.14);
+    svg.append('g').selectAll('line').data(allEv.filter((e) => e.kind === 'Holiday')).join('line')
+      .attr('x1', (e) => x(toD(e.start) + 432e5)).attr('x2', (e) => x(toD(e.start) + 432e5)).attr('y1', top - 4).attr('y2', H)
+      .style('stroke', '#C0392B').style('opacity', 0.35);
     const today = PK.isoToday();
     if (today.startsWith('2027')) svg.append('line').attr('x1', x(toD(today))).attr('x2', x(toD(today))).attr('y1', top - 4).attr('y2', H).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
     const maxChars = Math.floor((labelW - 8) / 6.2);
@@ -696,6 +741,9 @@ dash.calc('personStats', {
   dash.onData(() => {
     document.querySelectorAll('.pk-sw').forEach((s) => {
       const k = s.getAttribute('data-sw');
+      if (k === 'h') { s.style.background = '#C0392B'; return; }
+      if (k === 'f') { s.style.background = '#7D3C98'; return; }
+      if (k === 'b') { s.style.background = 'rgba(125,60,152,.25)'; return; }
       if (/^o\d$/.test(k)) { s.style.background = '#0D4FA0'; s.style.opacity = String([1, 0.72, 0.5, 0.3][+k[1]]); return; }
       s.style.background = k === 'r' ? 'var(--color-warn)' : /^\d$/.test(k) ? dash.colors[+k] : PK.statusColor(k);
     });
@@ -866,6 +914,8 @@ dash.calc('personStats', {
       cell(tr, r.Venue); cell(tr, r.PIC);
       const st = cell(tr, r.Status || 'Planned');
       st.style.color = r.Status === 'Completed' ? 'var(--color-ok)' : r.Status === 'Cancelled' ? 'var(--color-fg-muted)' : r.Status === 'Postponed' ? 'var(--color-warn)' : '';
+      if (e && e.clash) st.appendChild(PK.el('div', 'pk-warnline', 'Clashes with ' + e.clash));
+      else if (e && e.holiday) st.appendChild(PK.el('div', 'pk-holline', 'Public holiday: ' + e.holiday));
       tb.appendChild(tr);
     });
     PK.showEmpty('programs', !rows.length);
@@ -899,7 +949,7 @@ dash.calc('personStats', {
   PK.calEvents = () => {
     const ev = dash.data('events');
     if (ev.status !== 'ok' || !ev.data) return null;
-    return ev.data.filter((e) => (PK.calKind === 'all' || e.kind === PK.calKind) && (!PK.calPort || e.Portfolio === PK.calPort));
+    return ev.data.filter((e) => (PK.calKind === 'all' || e.kind === PK.calKind || (PK.calKind === 'Special' && PK.isSpecial(e))) && (!PK.calPort || e.Portfolio === PK.calPort || !e.Portfolio));
   };
 
   dash.draw('calendar', (el) => {
@@ -922,9 +972,9 @@ dash.calc('personStats', {
       for (let d = 1; d <= days; d++) {
         const k = '2027-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
         const here = evs.filter((e) => e.start <= k && k <= e.end);
-        const b = PK.el('button', 'pk-day' + (k === today ? ' today' : '') + (PK.day === k ? ' sel' : '') + (here.length ? ' has' : ''), String(d));
+        const b = PK.el('button', 'pk-day' + (k === today ? ' today' : '') + (PK.day === k ? ' sel' : '') + (here.length ? ' has' : '') + (here.some((e) => e.block) ? ' blk' : ''), String(d));
         b.type = 'button';
-        if (here.length) { const prog = here.find((e) => e.kind === 'Program'); b.style.background = prog ? PK.statusColor(prog.status) : PK.kindColor('Return'); }
+        if (here.length) { const hol = here.find((e) => e.kind === 'Holiday'), fe = here.find((e) => e.kind === 'FMS event'), prog = here.find((e) => e.kind === 'Program'); b.style.background = hol ? PK.kindColor('Holiday') : fe ? PK.kindColor('FMS event') : prog ? PK.statusColor(prog.status) : PK.kindColor('Return'); }
         b.setAttribute('aria-label', PK.fmtDate(k) + (here.length ? ': ' + here.map((e) => e.title).join(', ') : ''));
         b.addEventListener('click', () => { PK.day = PK.day === k ? null : k; ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n)); });
         grid.appendChild(b);
@@ -945,11 +995,17 @@ dash.calc('personStats', {
     list.forEach((e) => {
       const row = PK.el('div', 'pk-ev');
       const p = e.start.split('-');
-      const d = PK.el('div', 'd'); d.style.background = e.kind === 'Program' ? PK.statusColor(e.status) : PK.kindColor('Return');
+      const d = PK.el('div', 'd'); d.style.background = e.kind === 'Program' ? PK.statusColor(e.status) : PK.kindColor(e.kind);
       d.appendChild(PK.el('b', null, String(+p[2]))); d.appendChild(document.createTextNode(PK.MON[+p[1] - 1]));
       const b = PK.el('div', 'b');
       b.appendChild(PK.el('span', 't', e.title));
-      b.appendChild(PK.el('span', 'pk-muted', e.Portfolio + ' · ' + (e.kind === 'Return' ? 'Return due' + (e.venue ? ' to ' + e.venue : '') : PK.range(e) + (e.status ? ' · ' + e.status : ''))));
+      if (PK.isSpecial(e)) {
+        b.appendChild(PK.el('span', 'pk-muted', [e.category, e.venue, PK.range(e)].filter(Boolean).join(' · ')));
+        if (e.block) b.appendChild(PK.el('span', 'pk-blocktag', 'Blocked for programs'));
+        if (e.note) b.appendChild(PK.el('span', 'pk-muted', e.note));
+      } else b.appendChild(PK.el('span', 'pk-muted', e.Portfolio + ' · ' + (e.kind === 'Return' ? 'Return due' + (e.venue ? ' to ' + e.venue : '') : PK.range(e) + (e.status ? ' · ' + e.status : ''))));
+      if (e.clash) b.appendChild(PK.el('span', 'pk-warnline', 'Clashes with ' + e.clash));
+      else if (e.holiday) b.appendChild(PK.el('span', 'pk-holline', 'On a public holiday: ' + e.holiday));
       if (e.pic) b.appendChild(PK.el('span', 'pk-muted', 'PIC: ' + e.pic));
       row.appendChild(d); row.appendChild(b);
       el.appendChild(row);
