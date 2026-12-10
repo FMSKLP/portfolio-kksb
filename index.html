@@ -136,6 +136,22 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 .pk-warnline{font-size:11px;font-weight:600;color:var(--color-bad)}
 .pk-holline{font-size:11px;color:var(--color-warn)}
 .pk-target{background:rgba(255,255,255,.12);border-left:3px solid #F7C566;border-radius:6px;padding:6px 10px;font-size:var(--cds-font-size-caption)}
+.pk [hidden]{display:none!important}
+.pk-stack{display:flex;flex-direction:column;gap:10px}
+.pk-formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pk-wide{grid-column:1 / -1}
+.pk-lbl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em}
+.pk-in{font:inherit;font-size:14px;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--color-fg);padding:8px 10px;border:1px solid var(--color-border-line);border-radius:10px;background-color:#fff;width:100%}
+select.pk-in{padding-right:32px}
+.pk-in:focus{outline:2px solid #F7C566;outline-offset:1px}
+.pk-btn{appearance:none;font:inherit;font-weight:600;background:linear-gradient(90deg,#0A2E5C,#0D4FA0);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:inset 0 -3px 0 #F7C566}
+.pk-btn.ghost{background:#fff;color:#0A2E5C;border:1px solid var(--color-border-line);box-shadow:none}
+.pk-btn.gold{background:#F7C566;color:#0A2E5C;box-shadow:none}
+.pk-btn:disabled{opacity:.6;cursor:default}
+.pk-msg{margin:8px 0 0;font-size:13px}
+.pk-msg.ok{color:var(--color-ok);font-weight:600}
+.pk-msg.bad{color:var(--color-bad);font-weight:600}
+.pk-tab-add{margin-left:auto;color:#0A2E5C;background:#FDEFC8}
 .pk a{color:inherit}
 @media print{.pk-sec[hidden]{display:block!important}.pk-tabs{display:none}.pk-sec{break-before:page}}
 </style>
@@ -161,6 +177,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
     <button class="pk-tab" type="button" data-tab="calendar">Calendar 2027</button>
     <button class="pk-tab" type="button" data-tab="gantt">Gantt chart</button>
     <button class="pk-tab" type="button" data-tab="workload">MO workload</button>
+    <button class="pk-tab pk-tab-add" type="button" data-tab="entry">＋ Add / update</button>
   </nav>
 
   <section class="pk-sec" id="portfolios">
@@ -178,6 +195,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
           <p class="pk-role" style="margin:0">Portfolio</p>
           <h2 data-draw="pName">—</h2>
           <div class="pk-people" style="margin-top:var(--cds-gap-md)" data-draw="pPeople" data-source="portfolios"></div>
+          <button class="pk-btn gold" id="pk-addhere" type="button" style="margin-top:var(--cds-gap-md)">＋ Add program, audit or KPI for this portfolio</button>
         </div>
 
         <div class="pk-card" id="team">
@@ -280,6 +298,64 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
     </div>
   </section>
 
+  <section class="pk-sec" id="entry" hidden>
+    <div class="pk-row">
+      <div class="pk-grid-wrap" style="flex:1 1 280px">
+        <div class="pk-card" id="entry-signin">
+          <h3>Sign in</h3>
+          <div id="pk-signin-form" class="pk-stack">
+            <label class="pk-lbl">Your name<select class="dash-select pk-in" id="pk-who"></select></label>
+            <label class="pk-lbl">PIN<input class="pk-in" id="pk-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="10"></label>
+            <button class="pk-btn" id="pk-signin" type="button">Sign in</button>
+          </div>
+          <div id="pk-signed" class="pk-stack" hidden>
+            <p style="margin:0">Signed in as <b id="pk-me"></b></p>
+            <p class="pk-muted" id="pk-myports" style="margin:0"></p>
+            <button class="pk-btn ghost" id="pk-signout" type="button">Sign out</button>
+          </div>
+          <p class="pk-msg" id="pk-signin-msg"></p>
+          <p class="pk-muted" style="margin:8px 0 0">FMS, the MO in charge, the MCH MO in charge and MOs can add and update entries only for the portfolios they lead. Ask Dr Thung for your PIN.</p>
+        </div>
+      </div>
+      <div class="pk-detail" id="entry-forms">
+        <div class="pk-card">
+          <h3>Add or update</h3>
+          <div class="pk-controls" style="margin-bottom:var(--cds-gap-md)">
+            <button class="pk-chipbtn pk-actbtn on" type="button" data-act="program">Add program</button>
+            <button class="pk-chipbtn pk-actbtn" type="button" data-act="audit">Add audit</button>
+            <button class="pk-chipbtn pk-actbtn" type="button" data-act="kpi">Add KPI</button>
+            <button class="pk-chipbtn pk-actbtn" type="button" data-act="kpiResult">Update KPI result</button>
+            <button class="pk-chipbtn pk-actbtn" type="button" data-act="programStatus">Update program status</button>
+          </div>
+          <p class="pk-muted" id="pk-locked" style="margin:0">Sign in first to add or update entries.</p>
+          <form id="pk-form" class="pk-formgrid" hidden autocomplete="off">
+            <label class="pk-lbl pk-wide">Portfolio<select class="dash-select pk-in" id="f-portfolio"></select></label>
+            <label class="pk-lbl pk-wide" data-for="program audit"><span id="f-title-label">Program / activity</span><input class="pk-in" id="f-title" maxlength="200"></label>
+            <label class="pk-lbl" data-for="program">Category<select class="dash-select pk-in" id="f-category"><option>Program</option><option>Campaign</option><option>Training / CME</option><option>Screening</option><option>Meeting</option><option>Other</option></select></label>
+            <label class="pk-lbl" data-for="program audit">Start date<input class="pk-in" id="f-start" type="date" min="2027-01-01" max="2027-12-31"></label>
+            <label class="pk-lbl" data-for="program audit">End date (leave blank for one day)<input class="pk-in" id="f-end" type="date" min="2027-01-01" max="2027-12-31"></label>
+            <label class="pk-lbl" data-for="program audit">Venue<input class="pk-in" id="f-venue" maxlength="120"></label>
+            <label class="pk-lbl" data-for="program audit">PIC<input class="pk-in" id="f-pic" maxlength="120"></label>
+            <label class="pk-lbl" data-for="program audit">Target group<input class="pk-in" id="f-tgroup" maxlength="120"></label>
+            <label class="pk-lbl" data-for="program audit programStatus">Status<select class="dash-select pk-in" id="f-status"><option>Planned</option><option>Ongoing</option><option>Completed</option><option>Postponed</option><option>Cancelled</option></select></label>
+            <label class="pk-lbl pk-wide" data-for="kpi">KPI / indicator<input class="pk-in" id="f-kpi" maxlength="200"></label>
+            <label class="pk-lbl" data-for="kpi">Target<input class="pk-in" id="f-ktarget" type="number" step="any"></label>
+            <label class="pk-lbl" data-for="kpi">Unit (e.g. %, patients)<input class="pk-in" id="f-unit" maxlength="40"></label>
+            <label class="pk-lbl" data-for="kpi">Direction<select class="dash-select pk-in" id="f-direction"><option>Higher is better</option><option>Lower is better</option></select></label>
+            <label class="pk-lbl" data-for="kpi">Frequency<select class="dash-select pk-in" id="f-frequency"><option>Quarterly</option><option>Monthly</option><option>Half-yearly</option><option>Yearly</option></select></label>
+            <label class="pk-lbl" data-for="kpi">Data source<input class="pk-in" id="f-source" maxlength="120"></label>
+            <label class="pk-lbl pk-wide" data-for="kpiResult">KPI<select class="dash-select pk-in" id="f-kpisel"></select></label>
+            <label class="pk-lbl" data-for="kpiResult">Quarter<select class="dash-select pk-in" id="f-quarter"><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option></select></label>
+            <label class="pk-lbl" data-for="kpiResult">Result<input class="pk-in" id="f-value" type="number" step="any"></label>
+            <label class="pk-lbl pk-wide" data-for="programStatus">Program or audit<select class="dash-select pk-in" id="f-progsel"></select></label>
+            <label class="pk-lbl pk-wide" data-for="program audit kpi programStatus">Remarks<textarea class="pk-in" id="f-remarks" rows="2" maxlength="500"></textarea></label>
+            <div class="pk-wide"><button class="pk-btn" id="pk-submit" type="submit">Add program</button><p class="pk-msg" id="pk-form-msg"></p></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="pk-sec" id="workload" hidden>
     <div class="pk-card">
       <h2>Portfolios per MO</h2>
@@ -305,7 +381,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 // Minimal runtime so the dashboard code runs on GitHub Pages, reading the Google Sheet directly.
 (function () {
   const SHEET_ID = '1PHXJFRAZwBy1GZozUi3rGQyI9-vDD68iZrfi-NKKb-Q';
-  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary', holidays: 'Holidays & Events'};
+  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary', holidays: 'Holidays & Events', settings: 'Settings'};
   const loaders = {}, calcs = {}, calcOrder = [], draws = {}, onDataFns = [];
   const state = {}; // id -> {status, data, message}
   Object.keys(TABS).forEach((k) => { state[k] = {status: 'loading', data: []}; });
@@ -499,6 +575,27 @@ dash.loader('returns', {
   }
 });
 dash.loader('holidays', {
+  description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
+  fn: ({answer}) => {
+    const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
+    if (a.error) throw new Error(a.error.message || String(a.error));
+    const v = Array.isArray(a.values) ? a.values : [];
+    if (!v.length) return {columns: [], rows: []};
+    const cols = v[0].map((c) => String(c).trim());
+    const NUM = [];
+    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+      const o = {};
+      cols.forEach((c, i) => {
+        let x = r[i] == null ? '' : r[i];
+        if (NUM.includes(c)) { const n = parseFloat(String(x).replace(/,/g, '')); x = String(x).trim() === '' || isNaN(n) ? null : n; }
+        o[c] = x;
+      });
+      return o;
+    });
+    return {columns: cols, rows};
+  }
+});
+dash.loader('settings', {
   description: 'Turns the sheet range into rows, using the first row as column names; numeric columns become numbers.',
   fn: ({answer}) => {
     const a = answer && answer.values ? answer : (answer && answer.content) || answer || {};
@@ -735,7 +832,7 @@ dash.calc('personStats', {
   PK.open = open;
   tabs().forEach((b) => b.addEventListener('click', () => open(b.getAttribute('data-tab'))));
   const h = (location.hash || '').slice(1);
-  if (['portfolios', 'people', 'calendar', 'gantt', 'workload'].includes(h)) open(h);
+  if (['portfolios', 'people', 'calendar', 'gantt', 'workload', 'entry'].includes(h)) open(h);
 
   document.querySelectorAll('.pk-search').forEach((i) => i.addEventListener('input', () => { PK.q = i.value.trim().toUpperCase(); dash.draw('plist'); }));
   document.querySelectorAll('.pk-chipbtn').forEach((b) => b.addEventListener('click', () => {
@@ -1168,6 +1265,132 @@ dash.calc('personStats', {
     PK.gantt(el, rows, {withPortfolio: true});
     PK.showEmpty('ppgantt', !rows.length);
   });
+})();
+
+
+// Add / update entries (programs, audits, KPIs) through the Apps Script entry service
+(function () {
+  const PK = window.PK;
+  const S = {name: '', pin: '', ports: [], act: 'program'};
+  try { const s = JSON.parse(sessionStorage.getItem('pkEntry') || 'null'); if (s && s.name) { S.name = s.name; S.pin = s.pin; S.ports = s.ports || []; } } catch (e) {}
+  const $ = (id) => document.getElementById(id);
+  const url = () => {
+    const d = dash.data('settings');
+    if (d.status !== 'ok') return '';
+    const r = d.data.find((x) => String(x.Key).trim() === 'Entry web app URL');
+    const u = r ? String(r.Value || '').trim() : '';
+    return /^https:\/\/script\.google\.com\//.test(u) ? u : '';
+  };
+  async function call(body) {
+    const u = url();
+    if (!u) throw new Error('Adding entries isn\'t switched on yet: the web app link is missing from the Settings tab of the sheet.');
+    const res = await fetch(u, {method: 'POST', body: JSON.stringify(body)});
+    return await res.json();
+  }
+  const msg = (el, text, ok) => { el.textContent = text; el.className = 'pk-msg' + (ok === true ? ' ok' : ok === false ? ' bad' : ''); };
+  const save = () => { try { sessionStorage.setItem('pkEntry', JSON.stringify({name: S.name, pin: S.pin, ports: S.ports})); } catch (e) {} };
+
+  function fillWho() {
+    const sel = $('pk-who'); if (!sel) return;
+    const d = dash.data('personStats');
+    const cur = sel.value;
+    const list = (d.status === 'ok' && d.data ? d.data : []).filter((p) => p.Group !== 'Trainee').map((p) => p.Name);
+    sel.replaceChildren(new Option('Choose your name', ''), ...list.map((n) => new Option(n, n)));
+    if (list.includes(cur)) sel.value = cur;
+  }
+  function fillDependent() {
+    const p = $('f-portfolio').value;
+    const k = dash.data('kpi'), pr = dash.data('programs');
+    $('f-kpisel').replaceChildren(...(k.status === 'ok' ? k.data : []).filter((x) => x.Portfolio === p).map((x) => new Option(x['KPI / indicator'], x['KPI / indicator'])));
+    $('f-progsel').replaceChildren(...(pr.status === 'ok' ? pr.data : []).filter((x) => x.Portfolio === p).map((x) => new Option(x['Program / activity'] + (x.Status ? ' (' + x.Status + ')' : ''), x['Program / activity'])));
+  }
+  function fillPortfolios() {
+    const sel = $('f-portfolio');
+    const want = PK.entryPort || sel.value;
+    sel.replaceChildren(...S.ports.map((p) => new Option(p, p)));
+    if (S.ports.includes(want)) sel.value = want;
+    fillDependent();
+  }
+  function showFields() {
+    document.querySelectorAll('#pk-form [data-for]').forEach((el) => { el.hidden = !el.getAttribute('data-for').split(' ').includes(S.act); });
+    document.querySelectorAll('.pk-actbtn').forEach((b) => b.classList.toggle('on', b.getAttribute('data-act') === S.act));
+    $('f-title-label').textContent = S.act === 'audit' ? 'Audit title' : 'Program / activity';
+    $('pk-submit').textContent = {program: 'Add program', audit: 'Add audit', kpi: 'Add KPI', kpiResult: 'Save result', programStatus: 'Update status'}[S.act];
+  }
+  function render() {
+    const signed = !!S.name;
+    $('pk-signin-form').hidden = signed;
+    $('pk-signed').hidden = !signed;
+    $('pk-form').hidden = !signed;
+    $('pk-locked').hidden = signed;
+    if (signed) {
+      $('pk-me').textContent = S.name;
+      $('pk-myports').textContent = S.ports.length ? 'Your portfolios: ' + S.ports.join(', ') : 'You are not listed as a lead of any portfolio yet.';
+      fillPortfolios();
+    }
+    showFields();
+  }
+
+  $('pk-signin').addEventListener('click', async () => {
+    const name = $('pk-who').value, pin = $('pk-pin').value.trim();
+    if (!name || !pin) { msg($('pk-signin-msg'), 'Choose your name and enter your PIN.', false); return; }
+    msg($('pk-signin-msg'), 'Checking…');
+    try {
+      const j = await call({action: 'verify', name, pin});
+      if (!j.ok) { msg($('pk-signin-msg'), j.error || 'Sign-in failed.', false); return; }
+      S.name = j.name; S.pin = pin; S.ports = j.portfolios || []; save();
+      $('pk-pin').value = ''; msg($('pk-signin-msg'), '', null); render();
+    } catch (e) { msg($('pk-signin-msg'), e.message, false); }
+  });
+  $('pk-pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('pk-signin').click(); } });
+  $('pk-signout').addEventListener('click', () => { S.name = ''; S.pin = ''; S.ports = []; try { sessionStorage.removeItem('pkEntry'); } catch (e) {} msg($('pk-form-msg'), '', null); render(); });
+  document.querySelectorAll('.pk-actbtn').forEach((b) => b.addEventListener('click', () => { S.act = b.getAttribute('data-act'); showFields(); msg($('pk-form-msg'), '', null); }));
+  $('f-portfolio').addEventListener('change', () => { PK.entryPort = $('f-portfolio').value; fillDependent(); });
+
+  $('pk-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const v = (id) => ($(id).value || '').trim();
+    const out = $('pk-form-msg');
+    const body = {action: S.act, name: S.name, pin: S.pin, portfolio: v('f-portfolio'), remarks: v('f-remarks')};
+    if (S.act === 'program' || S.act === 'audit') {
+      Object.assign(body, {title: v('f-title'), category: v('f-category'), start: v('f-start'), end: v('f-end'), venue: v('f-venue'), pic: v('f-pic'), targetGroup: v('f-tgroup'), status: v('f-status')});
+      if (!body.title || !body.start) { msg(out, 'Fill in the name and the start date.', false); return; }
+      const end = body.end || body.start;
+      if (end < body.start) { msg(out, 'The end date is before the start date.', false); return; }
+      const evs = dash.data('events');
+      const clash = (evs.data || []).find((x) => x.block && x.start <= end && x.end >= body.start);
+      if (clash) { msg(out, 'Those dates are blocked (' + clash.title + '). Choose other dates.', false); return; }
+    } else if (S.act === 'kpi') {
+      Object.assign(body, {kpi: v('f-kpi'), target: v('f-ktarget'), unit: v('f-unit'), direction: v('f-direction'), frequency: v('f-frequency'), source: v('f-source')});
+      if (!body.kpi) { msg(out, 'Give the KPI a name.', false); return; }
+    } else if (S.act === 'kpiResult') {
+      Object.assign(body, {kpi: v('f-kpisel'), quarter: v('f-quarter'), value: v('f-value')});
+      if (!body.kpi) { msg(out, 'This portfolio has no KPIs yet. Add one first.', false); return; }
+    } else if (S.act === 'programStatus') {
+      Object.assign(body, {title: v('f-progsel'), status: v('f-status')});
+      if (!body.title) { msg(out, 'This portfolio has no programs yet. Add one first.', false); return; }
+    }
+    const btn = $('pk-submit'); btn.disabled = true; msg(out, 'Saving…');
+    try {
+      const j = await call(body);
+      if (!j.ok) { msg(out, j.error || 'Not saved.', false); return; }
+      msg(out, (j.message || 'Saved.') + ' The page is refreshing with the new entry.', true);
+      ['f-title', 'f-start', 'f-end', 'f-venue', 'f-pic', 'f-tgroup', 'f-kpi', 'f-ktarget', 'f-unit', 'f-source', 'f-value', 'f-remarks'].forEach((id) => { $(id).value = ''; });
+      if (window.PK_LOAD) window.PK_LOAD();
+    } catch (e) { msg(out, e.message, false); } finally { btn.disabled = false; }
+  });
+
+  PK.openEntry = (portfolio) => {
+    PK.entryPort = portfolio || '';
+    PK.open('entry');
+    if (S.name) fillPortfolios();
+    const t = document.getElementById('entry'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+  const here = $('pk-addhere');
+  if (here) here.addEventListener('click', () => { const p = PK.selected(); PK.openEntry(p ? p.Portfolio : ''); });
+
+  dash.onData(() => { fillWho(); if (S.name) fillPortfolios(); });
+  render();
 })();
 
 </script>
