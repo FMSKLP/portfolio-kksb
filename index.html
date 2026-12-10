@@ -135,6 +135,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 .pk-blocktag{display:inline-block;align-self:flex-start;font-size:11px;font-weight:600;color:#fff;background:#7D3C98;border-radius:999px;padding:1px 8px}
 .pk-warnline{font-size:11px;font-weight:600;color:var(--color-bad)}
 .pk-holline{font-size:11px;color:var(--color-warn)}
+.pk-target{background:rgba(255,255,255,.12);border-left:3px solid #F7C566;border-radius:6px;padding:6px 10px;font-size:var(--cds-font-size-caption)}
 .pk a{color:inherit}
 @media print{.pk-sec[hidden]{display:block!important}.pk-tabs{display:none}.pk-sec{break-before:page}}
 </style>
@@ -620,21 +621,25 @@ dash.calc('events', {
 
 dash.calc('personStats', {
   title: 'FMS and MOs',
-  description: 'Each FMS and MO, with how many portfolios they hold as FMS in charge, 1st, 2nd, 3rd and MCH. Leadership comes first, then MOs A to Z; this order sets each person\'s colour.',
+  description: 'Each FMS, MO and FMS trainee, with how many portfolios they hold as FMS in charge, 1st, 2nd, 3rd, MCH and trainee. Leadership comes first, then MOs A to Z; this order sets each person\'s colour.',
   inputs: ['portfolios', 'leadership'],
   fn: (portfolios, leadership) => {
     const split = (v) => String(v || '').split('/').map((s) => s.trim()).filter(Boolean);
     const map = new Map(), order = [];
-    const add = (n, role, group) => { if (!map.has(n)) { map.set(n, {Name: n, Role: role, Group: group, 'FMS in charge': 0, '1st': 0, '2nd': 0, '3rd': 0, MCH: 0, Total: 0}); order.push(n); } return map.get(n); };
+    const add = (n, role, group) => { if (!map.has(n)) { map.set(n, {Name: n, Role: role, Group: group, 'FMS in charge': 0, '1st': 0, '2nd': 0, '3rd': 0, MCH: 0, Total: 0, Trainee: 0}); order.push(n); } return map.get(n); };
     leadership.forEach((l) => { if (l.Name) add(String(l.Name).trim(), l.Role, /^FMS/i.test(l.Role) ? 'FMS' : 'MO'); });
     portfolios.forEach((r) => split(r['FMS in charge']).forEach((n) => { if (!map.has(n)) add(n, 'FMS', 'FMS'); }));
     const cols = [['MO (1st)', '1st'], ['MO (2nd)', '2nd'], ['MO (3rd)', '3rd'], ['MCH MO', 'MCH']];
     const mos = new Set();
     portfolios.forEach((r) => cols.forEach(([c]) => split(r[c]).forEach((n) => { if (!map.has(n)) mos.add(n); })));
     [...mos].sort().forEach((n) => add(n, 'Medical officer', 'MO'));
+    const tr = new Set();
+    portfolios.forEach((r) => split(r['Trainee / gazettee']).forEach((n) => { if (!map.has(n)) tr.add(n); }));
+    [...tr].sort().forEach((n) => add(n, 'FMS trainee / gazettee', 'Trainee'));
     portfolios.forEach((r) => {
       split(r['FMS in charge']).forEach((n) => { map.get(n)['FMS in charge']++; });
       cols.forEach(([c, k]) => split(r[c]).forEach((n) => { const p = map.get(n); p[k]++; p.Total++; }));
+      split(r['Trainee / gazettee']).forEach((n) => { map.get(n).Trainee++; });
     });
     return order.map((n) => map.get(n));
   }
@@ -817,7 +822,7 @@ dash.calc('personStats', {
     const ev = dash.data('events'), kp = dash.data('kpi');
     const cur = PK.selected();
     const q = PK.q;
-    d.data.filter((p) => PK.matchFms(p, PK.fms)).filter((p) => !q || [p.Portfolio, p['FMS in charge'], p['MO (1st)'], p['MO (2nd)'], p['MO (3rd)'], p['MCH MO'], p['Team members']].join(' ').toUpperCase().includes(q))
+    d.data.filter((p) => PK.matchFms(p, PK.fms)).filter((p) => !q || [p.Portfolio, p['FMS in charge'], p['Trainee / gazettee'], p['MO (1st)'], p['MO (2nd)'], p['MO (3rd)'], p['MCH MO'], p['Team members']].join(' ').toUpperCase().includes(q))
       .forEach((p) => {
         const b = PK.el('button', 'pk-pbtn' + (cur && cur.Portfolio === p.Portfolio ? ' on' : ''));
         b.type = 'button';
@@ -847,7 +852,7 @@ dash.calc('personStats', {
     el.replaceChildren();
     if (!p) return;
     const w = 'Portfolio=' + PK.enc(p.Portfolio);
-    [['FMS in charge', 'FMS in charge'], ['MO (1st)', '1st person'], ['MO (2nd)', '2nd person'], ['MO (3rd)', '3rd person'], ['MCH MO', 'MCH MO']].forEach(([f, label]) => {
+    [['FMS in charge', 'FMS in charge'], ['Trainee / gazettee', 'Trainee / gazettee'], ['MO (1st)', '1st person'], ['MO (2nd)', '2nd person'], ['MO (3rd)', '3rd person'], ['MCH MO', 'MCH MO']].forEach(([f, label]) => {
       const box = PK.el('div');
       box.appendChild(PK.el('div', 'pk-role', label));
       const v = p[f];
@@ -855,6 +860,13 @@ dash.calc('personStats', {
       else box.appendChild(PK.el('div', 'pk-muted', f === 'FMS in charge' ? 'Not assigned' : '—'));
       el.appendChild(box);
     });
+    const tgt = p['Program / target / work'];
+    if (tgt) {
+      const box = PK.el('div'); box.style.gridColumn = '1 / -1';
+      box.appendChild(PK.el('div', 'pk-role', 'Program / target / work'));
+      box.appendChild(PK.mark(PK.el('div', 'pk-target', tgt), 'portfolios', 'Program / target / work', w));
+      el.appendChild(box);
+    }
   });
 
   dash.draw('pTeam', (el) => {
@@ -1066,7 +1078,7 @@ dash.calc('personStats', {
       tb.appendChild(tr);
     });
   });
-  const ROLES = [['FMS in charge', 'FMS in charge'], ['MO (1st)', '1st person'], ['MO (2nd)', '2nd person'], ['MO (3rd)', '3rd person'], ['MCH MO', 'MCH MO']];
+  const ROLES = [['FMS in charge', 'FMS in charge'], ['Trainee / gazettee', 'Trainee / gazettee'], ['MO (1st)', '1st person'], ['MO (2nd)', '2nd person'], ['MO (3rd)', '3rd person'], ['MCH MO', 'MCH MO']];
   PK.curPerson = () => { const d = dash.data('personStats'); if (d.status !== 'ok' || !d.data || !d.data.length) return null; return d.data.find((p) => p.Name === PK.person) || d.data[0]; };
   PK.personPortfolios = (name) => { const d = dash.data('portfolios'); if (d.status !== 'ok') return []; return d.data.filter((p) => ROLES.some(([f]) => PK.splitNames(p[f]).includes(name))); };
 
@@ -1076,7 +1088,7 @@ dash.calc('personStats', {
     el.replaceChildren();
     if (d.status !== 'ok' || !d.data) { if (d.status === 'error') el.appendChild(PK.el('p', 'pk-empty', 'People didn\'t load.')); return; }
     const cur = PK.curPerson();
-    [['FMS', 'Family Medicine Specialists'], ['MO', 'Medical officers']].forEach(([g, label]) => {
+    [['FMS', 'Family Medicine Specialists'], ['Trainee', 'FMS trainees / gazettees'], ['MO', 'Medical officers']].forEach(([g, label]) => {
       const rows = d.data.filter((p) => p.Group === g);
       if (!rows.length) return;
       el.appendChild(PK.el('div', 'pk-pgroup', label));
@@ -1088,8 +1100,8 @@ dash.calc('personStats', {
         tx.appendChild(PK.mark(PK.el('span', 'pk-name', p.Name), 'personStats', 'Name', 'Name=' + PK.enc(p.Name)));
         tx.appendChild(PK.el('span', 'pk-muted', p.Role));
         b.appendChild(tx);
-        const n = g === 'FMS' ? p['FMS in charge'] : p.Total;
-        b.appendChild(PK.mark(PK.el('span', 'cnt', String(n)), 'personStats', g === 'FMS' ? 'FMS in charge' : 'Total', 'Name=' + PK.enc(p.Name)));
+        const fld = g === 'FMS' ? 'FMS in charge' : g === 'Trainee' ? 'Trainee' : 'Total';
+        b.appendChild(PK.mark(PK.el('span', 'cnt', String(p[fld])), 'personStats', fld, 'Name=' + PK.enc(p.Name)));
         b.addEventListener('click', () => PK.openPerson(p.Name));
         el.appendChild(b);
       });
@@ -1113,7 +1125,7 @@ dash.calc('personStats', {
     const p = PK.curPerson();
     el.replaceChildren();
     if (!p) return;
-    const items = [['FMS in charge', 'FMS in charge'], ['1st', 'As 1st'], ['2nd', 'As 2nd'], ['3rd', 'As 3rd'], ['MCH', 'As MCH'], ['Total', 'Total as MO']]
+    const items = p.Group === 'Trainee' ? [['Trainee', 'Portfolios as trainee']] : [['FMS in charge', 'FMS in charge'], ['1st', 'As 1st'], ['2nd', 'As 2nd'], ['3rd', 'As 3rd'], ['MCH', 'As MCH'], ['Total', 'Total as MO']]
       .filter(([f]) => f !== 'FMS in charge' || p.Group === 'FMS' || p['FMS in charge'] > 0)
       .filter(([f]) => p.Group !== 'FMS' || f === 'FMS in charge' || p.Total > 0);
     items.forEach(([f, label]) => {
