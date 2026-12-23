@@ -302,19 +302,18 @@ select.pk-in{padding-right:32px}
     <div class="pk-row">
       <div class="pk-grid-wrap" style="flex:1 1 280px">
         <div class="pk-card" id="entry-signin">
-          <h3>Sign in</h3>
+          <h3>Choose your name</h3>
           <div id="pk-signin-form" class="pk-stack">
             <label class="pk-lbl">Your name<select class="dash-select pk-in" id="pk-who"></select></label>
-            <label class="pk-lbl">PIN<input class="pk-in" id="pk-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="10"></label>
-            <button class="pk-btn" id="pk-signin" type="button">Sign in</button>
+            <button class="pk-btn" id="pk-signin" type="button">Continue</button>
           </div>
           <div id="pk-signed" class="pk-stack" hidden>
-            <p style="margin:0">Signed in as <b id="pk-me"></b></p>
+            <p style="margin:0">Entering as <b id="pk-me"></b></p>
             <p class="pk-muted" id="pk-myports" style="margin:0"></p>
-            <button class="pk-btn ghost" id="pk-signout" type="button">Sign out</button>
+            <button class="pk-btn ghost" id="pk-signout" type="button">Change name</button>
           </div>
           <p class="pk-msg" id="pk-signin-msg"></p>
-          <p class="pk-muted" style="margin:8px 0 0">FMS, the MO in charge, the MCH MO in charge and MOs can add and update entries only for the portfolios they lead. Ask Dr Thung for your PIN.</p>
+          <p class="pk-muted" style="margin:8px 0 0">FMS, the MO in charge, the MCH MO in charge and MOs can add and update entries only for the portfolios they lead.</p>
         </div>
       </div>
       <div class="pk-detail" id="entry-forms">
@@ -327,7 +326,7 @@ select.pk-in{padding-right:32px}
             <button class="pk-chipbtn pk-actbtn" type="button" data-act="kpiResult">Update KPI result</button>
             <button class="pk-chipbtn pk-actbtn" type="button" data-act="programStatus">Update program status</button>
           </div>
-          <p class="pk-muted" id="pk-locked" style="margin:0">Sign in first to add or update entries.</p>
+          <p class="pk-muted" id="pk-locked" style="margin:0">Choose your name first to add or update entries.</p>
           <form id="pk-form" class="pk-formgrid" hidden autocomplete="off">
             <label class="pk-lbl pk-wide">Portfolio<select class="dash-select pk-in" id="f-portfolio"></select></label>
             <label class="pk-lbl pk-wide" data-for="program audit"><span id="f-title-label">Program / activity</span><input class="pk-in" id="f-title" maxlength="200"></label>
@@ -1271,8 +1270,8 @@ dash.calc('personStats', {
 // Add / update entries (programs, audits, KPIs) through the Apps Script entry service
 (function () {
   const PK = window.PK;
-  const S = {name: '', pin: '', ports: [], act: 'program'};
-  try { const s = JSON.parse(sessionStorage.getItem('pkEntry') || 'null'); if (s && s.name) { S.name = s.name; S.pin = s.pin; S.ports = s.ports || []; } } catch (e) {}
+  const S = {name: '', ports: [], act: 'program'};
+  try { const s = JSON.parse(sessionStorage.getItem('pkEntry') || 'null'); if (s && s.name) { S.name = s.name; S.ports = s.ports || []; } } catch (e) {}
   const $ = (id) => document.getElementById(id);
   const url = () => {
     const d = dash.data('settings');
@@ -1288,7 +1287,7 @@ dash.calc('personStats', {
     return await res.json();
   }
   const msg = (el, text, ok) => { el.textContent = text; el.className = 'pk-msg' + (ok === true ? ' ok' : ok === false ? ' bad' : ''); };
-  const save = () => { try { sessionStorage.setItem('pkEntry', JSON.stringify({name: S.name, pin: S.pin, ports: S.ports})); } catch (e) {} };
+  const save = () => { try { sessionStorage.setItem('pkEntry', JSON.stringify({name: S.name, ports: S.ports})); } catch (e) {} };
 
   function fillWho() {
     const sel = $('pk-who'); if (!sel) return;
@@ -1332,18 +1331,17 @@ dash.calc('personStats', {
   }
 
   $('pk-signin').addEventListener('click', async () => {
-    const name = $('pk-who').value, pin = $('pk-pin').value.trim();
-    if (!name || !pin) { msg($('pk-signin-msg'), 'Choose your name and enter your PIN.', false); return; }
+    const name = $('pk-who').value;
+    if (!name) { msg($('pk-signin-msg'), 'Choose your name first.', false); return; }
     msg($('pk-signin-msg'), 'Checking…');
     try {
-      const j = await call({action: 'verify', name, pin});
-      if (!j.ok) { msg($('pk-signin-msg'), j.error || 'Sign-in failed.', false); return; }
-      S.name = j.name; S.pin = pin; S.ports = j.portfolios || []; save();
-      $('pk-pin').value = ''; msg($('pk-signin-msg'), '', null); render();
+      const j = await call({action: 'verify', name});
+      if (!j.ok) { msg($('pk-signin-msg'), j.error || 'Could not load your portfolios.', false); return; }
+      S.name = j.name; S.ports = j.portfolios || []; save();
+      msg($('pk-signin-msg'), '', null); render();
     } catch (e) { msg($('pk-signin-msg'), e.message, false); }
   });
-  $('pk-pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('pk-signin').click(); } });
-  $('pk-signout').addEventListener('click', () => { S.name = ''; S.pin = ''; S.ports = []; try { sessionStorage.removeItem('pkEntry'); } catch (e) {} msg($('pk-form-msg'), '', null); render(); });
+  $('pk-signout').addEventListener('click', () => { S.name = ''; S.ports = []; try { sessionStorage.removeItem('pkEntry'); } catch (e) {} msg($('pk-form-msg'), '', null); render(); });
   document.querySelectorAll('.pk-actbtn').forEach((b) => b.addEventListener('click', () => { S.act = b.getAttribute('data-act'); showFields(); msg($('pk-form-msg'), '', null); }));
   $('f-portfolio').addEventListener('change', () => { PK.entryPort = $('f-portfolio').value; fillDependent(); });
 
@@ -1351,7 +1349,7 @@ dash.calc('personStats', {
     ev.preventDefault();
     const v = (id) => ($(id).value || '').trim();
     const out = $('pk-form-msg');
-    const body = {action: S.act, name: S.name, pin: S.pin, portfolio: v('f-portfolio'), remarks: v('f-remarks')};
+    const body = {action: S.act, name: S.name, portfolio: v('f-portfolio'), remarks: v('f-remarks')};
     if (S.act === 'program' || S.act === 'audit') {
       Object.assign(body, {title: v('f-title'), category: v('f-category'), start: v('f-start'), end: v('f-end'), venue: v('f-venue'), pic: v('f-pic'), targetGroup: v('f-tgroup'), status: v('f-status')});
       if (!body.title || !body.start) { msg(out, 'Fill in the name and the start date.', false); return; }
