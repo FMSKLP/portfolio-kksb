@@ -131,6 +131,10 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 .pk-stat{border:1px solid var(--color-border-line);border-top:3px solid var(--pc,#888);border-radius:var(--cds-radius);padding:8px 10px;background:var(--color-panel)}
 .pk-stat b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
 .pk-rolegrp{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--cds-gap-md)}
+.pk-tk{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12px}
+.pk-tk b{color:var(--color-fg-muted);font-weight:500}
+.pk-tk span{border-left:3px solid var(--pk-blue);padding-left:8px;overflow-wrap:anywhere}
+#takwim{margin-top:var(--cds-gap-md)}
 .pk-day.blk{outline:2px dashed #F7C566;outline-offset:-3px}
 .pk-swblk{background:#fff;outline:2px dashed #B7791F;outline-offset:-2px}
 .pk-blocktag{display:inline-block;align-self:flex-start;font-size:11px;font-weight:600;color:#fff;background:#7D3C98;border-radius:999px;padding:1px 8px}
@@ -297,6 +301,19 @@ select.pk-in{padding-right:32px}
       <div class="pk-chart" data-draw="allGantt" data-source="events" style="min-height:120px"></div>
       <p class="pk-empty" data-empty="allgantt" hidden>No programs entered yet. Each row added in the Programs tab becomes a bar here.</p>
     </div>
+    <div class="pk-card" id="takwim">
+      <div class="pk-cardhead">
+        <h2>Takwim KKSB 2027</h2>
+        <a href="https://docs.google.com/spreadsheets/d/1Lm-SJhr6rnxGOvvtM4TBsSt8bdFaIjmJEsxnZs3Dag4/edit" target="_blank" rel="noopener">Open takwim sheet</a>
+      </div>
+      <div class="pk-tablewrap">
+        <table>
+          <thead><tr><th>Month</th><th>Program / activity</th><th>Portfolio</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody data-draw="takwimTable"></tbody>
+        </table>
+      </div>
+      <p class="pk-empty" id="takwim-note"></p>
+    </div>
   </section>
 
   <section class="pk-sec" id="entry" hidden>
@@ -381,10 +398,12 @@ select.pk-in{padding-right:32px}
 // Minimal runtime so the dashboard code runs on GitHub Pages, reading the Google Sheet directly.
 (function () {
   const SHEET_ID = '1PHXJFRAZwBy1GZozUi3rGQyI9-vDD68iZrfi-NKKb-Q';
+  const TAKWIM_ID = '1Lm-SJhr6rnxGOvvtM4TBsSt8bdFaIjmJEsxnZs3Dag4';
   const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary', holidays: 'Holidays & Events', settings: 'Settings'};
   const loaders = {}, calcs = {}, calcOrder = [], draws = {}, onDataFns = [];
   const state = {}; // id -> {status, data, message}
   Object.keys(TABS).forEach((k) => { state[k] = {status: 'loading', data: []}; });
+  state.takwimRows = {status: 'loading', data: []};
   let calcCache = {};
 
   function parseCSV(text) {
@@ -455,14 +474,24 @@ select.pk-in{padding-right:32px}
     return out.rows || out;
   }
 
+  // The takwim is a separate sheet. If it can't be read, the rest of the dashboard still works.
+  async function loadTakwim() {
+    try {
+      const res = await fetch('https://docs.google.com/spreadsheets/d/' + TAKWIM_ID + '/gviz/tq?tqx=out:csv&headers=0&gid=0&t=' + Date.now());
+      const text = await res.text();
+      if (!res.ok || /^\s*</.test(text)) throw new Error('The takwim sheet is not shared for viewing');
+      state.takwimRows = {status: 'ok', data: parseCSV(text), failed: false};
+    } catch (e) { state.takwimRows = {status: 'ok', data: state.takwimRows.data || [], failed: true}; }
+  }
+
   async function load() {
     const bar = document.getElementById('pk-status');
     if (bar) bar.textContent = 'Loading latest data from Google Sheet…';
     let failed = false;
-    await Promise.all(Object.keys(TABS).map(async (id) => {
+    await Promise.all([loadTakwim(), ...Object.keys(TABS).map(async (id) => {
       try { state[id] = {status: 'ok', data: await fetchTab(id)}; }
       catch (e) { failed = true; state[id] = {status: 'error', data: [], message: String(e.message || e)}; }
-    }));
+    })]);
     runAll();
     if (bar) {
       const t = new Date();
@@ -625,7 +654,7 @@ dash.loader('programs', {
     if (!v.length) return {columns: [], rows: []};
     const cols = v[0].map((c) => String(c).trim());
     const NUM = [];
-    const rows = v.slice(1).filter((r) => r && r.length && String(r[0] == null ? '' : r[0]).trim() !== '').map((r) => {
+    const rows = v.slice(1).filter((r) => r && r.length && (String(r[0] || '').trim() !== '' || String(r[1] || '').trim() !== '')).map((r) => {
       const o = {};
       cols.forEach((c, i) => {
         let x = r[i] == null ? '' : r[i];
@@ -659,12 +688,60 @@ dash.loader('mo', {
   }
 });
 
+dash.calc('takwim', {
+  description: 'Activities from the PERANCANGAN TAKWIM sheet, one per line, matched by name to the Programs tab. A date in brackets, e.g. (14 JULAI) or (3 MEI-15 JULAI), is read as the program date.',
+  inputs: ['takwimRows', 'programs'],
+  fn: (rows, programs) => {
+    const MON = {JAN: 1, FEB: 2, MAC: 3, MAR: 3, APR: 4, MEI: 5, MAY: 5, JUN: 6, JUL: 7, OGO: 8, OGS: 8, AUG: 8, SEP: 9, OKT: 10, OCT: 10, NOV: 11, DIS: 12, DEC: 12};
+    const mon = (w) => MON[String(w || '').trim().toUpperCase().slice(0, 3)] || 0;
+    const key = (t) => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const iso = (d, m) => { const x = new Date(Date.UTC(2027, m - 1, d)); return m && x.getUTCMonth() === m - 1 && x.getUTCDate() === +d ? x.toISOString().slice(0, 10) : ''; };
+    const NAMES = '(?:JAN|FEB|MAC|MAR|APR|MEI|MAY|JUN|JUL|OGO|OGS|AUG|SEP|OKT|OCT|NOV|DIS|DEC)[A-Z]*';
+    const one = '(\\d{1,2})\\s*(' + NAMES + ')?', YR = '(?:\\s*2027)?';
+    const RANGE = new RegExp('^' + one + '\\s*(?:-|\u2013|\u2014|HINGGA|TO)\\s*' + one + YR + '$', 'i');
+    const SINGLE = new RegExp('^' + one + YR + '$', 'i');
+    const readDate = (txt, m) => {
+      const t = txt.trim();
+      let x = t.match(RANGE);
+      if (x) { const m2 = mon(x[4]) || mon(x[2]) || m, m1 = mon(x[2]) || m2; const a = iso(x[1], m1), b = iso(x[3], m2); return a && b && a <= b ? [a, b] : null; }
+      x = t.match(SINGLE);
+      if (x) { const a = iso(x[1], mon(x[2]) || m); return a ? [a, a] : null; }
+      x = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/2027)?$/);
+      if (x) { const a = iso(x[1], +x[2]); return a ? [a, a] : null; }
+      return null;
+    };
+    const TAIL = new RegExp('[\\s:,-]+(\\d{1,2}\\s*(?:' + NAMES + ')?\\s*(?:-|\u2013|HINGGA|TO)\\s*\\d{1,2}\\s*' + NAMES + YR + '|\\d{1,2}\\s*' + NAMES + YR + ')$', 'i');
+    const parse = (s) => { const m = String(s || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+    const out = [], seen = new Set();
+    rows.forEach((r) => {
+      const c = r.findIndex((v) => new RegExp('^' + NAMES + '$', 'i').test(String(v || '').trim()));
+      if (c < 0) return;
+      const m = mon(r[c]);
+      r.slice(c + 1).join('\n').split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-\u2022*]|\d{1,2}[.)])\s*/, '').trim()).filter(Boolean).forEach((line) => {
+        let when = null, title = line;
+        title = title.replace(/\(([^()]*)\)/g, (all, inner) => { const d = when ? null : readDate(inner, m); if (!d) return all; when = d; return ' '; });
+        if (!when) { const t = title.match(TAIL); const d = t && readDate(t[1], m); if (d) { when = d; title = title.slice(0, t.index); } }
+        title = title.replace(/\s+/g, ' ').trim();
+        const k = key(title);
+        if (!k || seen.has(k + m)) return;
+        seen.add(k + m);
+        const hits = programs.filter((p) => key(p['Program / activity']) === k);
+        const hit = hits.find((p) => parse(p['Start date'])) || hits[0];
+        const ps = hit ? parse(hit['Start date']) : '';
+        const start = ps || (when ? when[0] : ''), end = ps ? (parse(hit['End date']) || ps) : (when ? when[1] : '');
+        out.push({key: k, title, month: start ? +start.slice(5, 7) : m, start, end, matched: !!hit, Portfolio: hit ? hit.Portfolio || '' : '', status: hit && hit.Status || 'Planned', category: hit && hit.Category || ''});
+      });
+    });
+    return out.sort((a, b) => a.month - b.month || (a.start || '9').localeCompare(b.start || '9'));
+  }
+});
+
 dash.calc('summary', {
   title: 'Totals',
   description: 'Counts of portfolios, MOs, programs, KPIs and returns in the sheet.',
-  inputs: ['portfolios', 'mo', 'programs', 'kpi', 'returns'],
-  fn: (portfolios, mo, programs, kpi, returns) => [{
-    portfolios: portfolios.length, mos: mo.length, programs: programs.length, kpis: kpi.length, returns: returns.length
+  inputs: ['portfolios', 'mo', 'programs', 'kpi', 'returns', 'takwim'],
+  fn: (portfolios, mo, programs, kpi, returns, takwim) => [{
+    portfolios: portfolios.length, mos: mo.length, programs: programs.length + takwim.filter((t) => !t.matched).length, kpis: kpi.length, returns: returns.length
   }]
 });
 
@@ -693,8 +770,8 @@ dash.calc('returnDates', {
 dash.calc('events', {
   title: 'Calendar events 2027',
   description: 'Programs (start to end date), return due dates, public holidays and FMS events, combined for the calendar and Gantt charts. Programs that overlap a blocked date are flagged.',
-  inputs: ['programs', 'returnDates', 'holidays'],
-  fn: (programs, returnDates, holidays) => {
+  inputs: ['programs', 'returnDates', 'holidays', 'takwim'],
+  fn: (programs, returnDates, holidays, takwim) => {
     const parse = (s) => { s = String(s || '').trim(); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3]; return null; };
     const ev = [], special = [];
     (holidays || []).forEach((h) => {
@@ -703,9 +780,13 @@ dash.calc('events', {
       const t = String(h['Type'] || '');
       special.push({kind: /holiday/i.test(t) ? 'Holiday' : 'FMS event', start: s, end: e, Portfolio: '', title: h['Name'], category: t, status: '', venue: h['Scope'] || '', pic: '', block: String(h['Block programs']).trim().toLowerCase() === 'yes', note: h['Notes'] || ''});
     });
-    programs.forEach((p) => {
-      const s = parse(p['Start date']); if (!s) return;
-      let e = parse(p['End date']) || s; if (e < s) e = s;
+    const nkey = (t) => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const extra = takwim.filter((t) => !t.matched && t.start).map((t) => ({Portfolio: '', 'Program / activity': t.title, 'Start date': t.start, 'End date': t.end}));
+    programs.concat(extra).forEach((p) => {
+      // A program without a date in the Programs tab takes its date from the takwim, if there is one
+      const tk = parse(p['Start date']) ? null : takwim.find((t) => t.start && t.key === nkey(p['Program / activity']));
+      const s = tk ? tk.start : parse(p['Start date']); if (!s) return;
+      let e = tk ? tk.end : (parse(p['End date']) || s); if (e < s) e = s;
       const clash = special.filter((x) => x.block && x.start <= e && x.end >= s).map((x) => x.title);
       const hol = special.filter((x) => x.kind === 'Holiday' && x.start <= e && x.end >= s).map((x) => x.title);
       ev.push({kind: 'Program', start: s, end: e, Portfolio: p['Portfolio'], title: p['Program / activity'], category: p['Category'] || '', status: p['Status'] || 'Planned', venue: p['Venue'] || '', pic: p['PIC'] || '', clash: clash.join(', '), holiday: hol.join(', ')});
@@ -806,14 +887,14 @@ dash.calc('personStats', {
     const maxChars = Math.floor((labelW - 8) / 6.2);
     const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => 'translate(0,' + (top + i * rowH) + ')');
     g.append('text').attr('class', 'lbl').attr('x', 0).attr('y', rowH / 2 + 4)
-      .text((d) => { const t = (opts && opts.withPortfolio ? d.Portfolio + ': ' : '') + d.title; return t.length > maxChars ? t.slice(0, maxChars - 1) + '…' : t; });
+      .text((d) => { const t = (opts && opts.withPortfolio ? (d.Portfolio || 'No portfolio yet') + ': ' : '') + d.title; return t.length > maxChars ? t.slice(0, maxChars - 1) + '…' : t; });
     const tip = PK.el('div', 'pk-tip'); tip.hidden = true; wrap.appendChild(tip);
     g.append('rect').attr('x', (d) => x(toD(d.start))).attr('y', 5).attr('height', rowH - 10).attr('rx', 3)
       .attr('width', (d) => Math.max(4, x(toD(d.end) + 864e5) - x(toD(d.start))))
       .style('fill', (d) => PK.statusColor(d.status))
       .style('cursor', 'pointer')
       .on('pointerenter pointermove', function (ev, d) {
-        tip.replaceChildren(PK.el('b', null, d.title), PK.el('div', null, d.Portfolio), PK.el('div', null, PK.range(d)), PK.el('div', null, [d.status, d.category, d.venue].filter(Boolean).join(' · ')));
+        tip.replaceChildren(PK.el('b', null, d.title), PK.el('div', null, d.Portfolio || 'No portfolio yet'), PK.el('div', null, PK.range(d)), PK.el('div', null, [d.status, d.category, d.venue].filter(Boolean).join(' · ')));
         tip.hidden = false;
         const r = wrap.getBoundingClientRect();
         let lx = ev.clientX - r.left + 12; if (lx + 240 > W) lx = Math.max(0, lx - 260);
@@ -924,13 +1005,13 @@ dash.calc('personStats', {
         const b = PK.el('button', 'pk-pbtn' + (cur && cur.Portfolio === p.Portfolio ? ' on' : ''));
         b.type = 'button';
         b.appendChild(PK.mark(PK.el('span', 't', p.Portfolio), 'portfolios', 'Portfolio', 'Portfolio=' + PK.enc(p.Portfolio)));
-        const nProg = ev.status === 'ok' && ev.data ? ev.data.filter((e) => e.kind === 'Program' && e.Portfolio === p.Portfolio).length : 0;
+        const pg = dash.data('programs'), nProg = pg.status === 'ok' ? pg.data.filter((e) => e.Portfolio === p.Portfolio).length : 0;
         const nKpi = kp.status === 'ok' ? kp.data.filter((k) => k.Portfolio === p.Portfolio).length : 0;
         const sub = PK.el('span', 's');
         const fl = PK.splitNames(p['FMS in charge']);
         if (fl.length) fl.forEach((f) => { const dt = PK.el('span', 'pk-dot'); dt.style.setProperty('--pc', PK.color(f)); sub.appendChild(dt); sub.appendChild(document.createTextNode(f)); });
         else sub.appendChild(document.createTextNode('FMS not assigned'));
-        sub.appendChild(document.createTextNode(' · ' + nKpi + ' KPI · ' + nProg + ' programs'));
+        sub.appendChild(document.createTextNode(' · ' + nKpi + ' KPI · ' + nProg + (nProg === 1 ? ' program' : ' programs')));
         b.appendChild(sub);
         b.addEventListener('click', () => {
           PK.sel = p.Portfolio; PK.redrawDetail();
@@ -1019,7 +1100,8 @@ dash.calc('personStats', {
       const tr = PK.el('tr'); tr.setAttribute('data-key', PK.enc(r.Portfolio) + ',' + PK.enc(r['Program / activity']));
       cell(tr, r['Program / activity']); cell(tr, r.Category);
       const e = ev.status === 'ok' && ev.data ? ev.data.find((x) => x.kind === 'Program' && x.Portfolio === r.Portfolio && x.title === r['Program / activity']) : null;
-      cell(tr, e ? PK.range(e) : (r['Start date'] || ''));
+      const tk = (dash.data('takwim').data || []).find((t) => t.key === String(r['Program / activity']).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+      cell(tr, e ? PK.range(e) : r['Start date'] || (tk ? PK.MONTHS[tk.month - 1] + ', date to be confirmed' : ''));
       cell(tr, r.Venue); cell(tr, r.PIC);
       const st = cell(tr, r.Status || 'Planned');
       st.style.color = r.Status === 'Completed' ? 'var(--color-ok)' : r.Status === 'Cancelled' ? 'var(--color-fg-muted)' : r.Status === 'Postponed' ? 'var(--color-warn)' : '';
@@ -1058,7 +1140,7 @@ dash.calc('personStats', {
   PK.calEvents = () => {
     const ev = dash.data('events');
     if (ev.status !== 'ok' || !ev.data) return null;
-    return ev.data.filter((e) => (PK.calKind === 'all' || e.kind === PK.calKind || (PK.calKind === 'Special' && PK.isSpecial(e))) && (!PK.calPort || e.Portfolio === PK.calPort || !e.Portfolio));
+    return ev.data.filter((e) => (PK.calKind === 'all' || e.kind === PK.calKind || (PK.calKind === 'Special' && PK.isSpecial(e))) && (!PK.calPort || e.Portfolio === PK.calPort || PK.isSpecial(e)));
   };
 
   dash.draw('calendar', (el) => {
@@ -1093,6 +1175,15 @@ dash.calc('personStats', {
         grid.appendChild(b);
       }
       box.appendChild(grid);
+      if (PK.calKind === 'all' || PK.calKind === 'Program') {
+        const tk = (dash.data('takwim').data || []).filter((t) => t.month === m + 1 && !t.start && (!PK.calPort || t.Portfolio === PK.calPort));
+        if (tk.length) {
+          const w = PK.el('div', 'pk-tk');
+          w.appendChild(PK.el('b', null, 'Date to be confirmed'));
+          tk.forEach((t) => w.appendChild(PK.el('span', null, t.title)));
+          box.appendChild(w);
+        }
+      }
       el.appendChild(box);
     }
   });
@@ -1126,7 +1217,7 @@ dash.calc('personStats', {
         b.appendChild(PK.el('span', 'pk-muted', [e.category, e.venue, PK.range(e)].filter(Boolean).join(' · ')));
         if (e.block) b.appendChild(PK.el('span', 'pk-blocktag', 'Blocked for programs'));
         if (e.note) b.appendChild(PK.el('span', 'pk-muted', e.note));
-      } else b.appendChild(PK.el('span', 'pk-muted', e.Portfolio + ' · ' + (e.kind === 'Return' ? 'Return due' + (e.venue ? ' to ' + e.venue : '') : PK.range(e) + (e.status ? ' · ' + e.status : ''))));
+      } else b.appendChild(PK.el('span', 'pk-muted', (e.Portfolio || 'No portfolio yet') + ' · ' + (e.kind === 'Return' ? 'Return due' + (e.venue ? ' to ' + e.venue : '') : PK.range(e) + (e.status ? ' · ' + e.status : ''))));
       if (e.clash) b.appendChild(PK.el('span', 'pk-warnline', 'Clashes with ' + e.clash));
       else if (e.holiday) b.appendChild(PK.el('span', 'pk-holline', 'On a public holiday: ' + e.holiday));
       if (e.pic) b.appendChild(PK.el('span', 'pk-muted', 'PIC: ' + e.pic));
@@ -1134,6 +1225,19 @@ dash.calc('personStats', {
       el.appendChild(row);
     });
     if (!list.length) el.appendChild(PK.el('p', 'pk-empty', PK.day ? 'Nothing on this date.' : 'Nothing scheduled yet. Programs and returns added in the Google Sheet appear here and on the calendar.'));
+  });
+
+  // Takwim, read live from the PERANCANGAN TAKWIM sheet
+  dash.draw('takwimTable', (tb) => {
+    const d = dash.data('takwim'), raw = dash.data('takwimRows'), note = document.getElementById('takwim-note');
+    tb.replaceChildren();
+    if (d.status !== 'ok' || !d.data) return;
+    note.textContent = raw.failed ? 'The takwim sheet couldn\'t be read. Check that it is shared as "Anyone with the link can view".' : d.data.length ? '' : 'No activities in the takwim yet.';
+    d.data.forEach((t) => {
+      const tr = PK.el('tr');
+      [PK.MONTHS[t.month - 1], t.title, t.Portfolio || 'No portfolio yet', t.start ? PK.range(t) : 'To be confirmed', t.status].forEach((v) => tr.appendChild(PK.el('td', null, v)));
+      tb.appendChild(tr);
+    });
   });
 
   // MO workload
