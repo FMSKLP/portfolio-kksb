@@ -131,6 +131,10 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 .pk-stat{border:1px solid var(--color-border-line);border-top:3px solid var(--pc,#888);border-radius:var(--cds-radius);padding:8px 10px;background:var(--color-panel)}
 .pk-stat b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
 .pk-rolegrp{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--cds-gap-md)}
+.pk-biro{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:var(--cds-gap-md);align-items:start}
+.pk-biro .list{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pk-biro .pk-chip{overflow-wrap:anywhere}
+.pk-biro h3{display:flex;justify-content:space-between;gap:8px}
 .pk-tk{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12px}
 .pk-tk b{color:var(--color-fg-muted);font-weight:500}
 .pk-tk span{border-left:3px solid var(--pk-blue);padding-left:8px;overflow-wrap:anywhere}
@@ -182,6 +186,7 @@ select.pk-in{padding-right:32px}
     <button class="pk-tab" type="button" data-tab="calendar">Calendar 2027</button>
     <button class="pk-tab" type="button" data-tab="gantt">Gantt chart</button>
     <button class="pk-tab" type="button" data-tab="workload">MO workload</button>
+    <button class="pk-tab" type="button" data-tab="biro">Biro</button>
     <button class="pk-tab pk-tab-add" type="button" data-tab="entry">＋ Add / update</button>
   </nav>
 
@@ -316,6 +321,14 @@ select.pk-in{padding-right:32px}
     </div>
   </section>
 
+  <section class="pk-sec" id="biro" hidden>
+    <div class="pk-controls" style="margin-bottom:var(--cds-gap-md)">
+      <input class="pk-in" id="biro-q" type="search" placeholder="Search name" aria-label="Search biro members" style="max-width:280px">
+      <span class="pk-muted" id="biro-note"></span>
+    </div>
+    <div class="pk-biro" data-draw="biro" data-source="biro"></div>
+  </section>
+
   <section class="pk-sec" id="entry" hidden>
     <div class="pk-row">
       <div class="pk-grid-wrap" style="flex:1 1 280px">
@@ -399,7 +412,7 @@ select.pk-in{padding-right:32px}
 (function () {
   const SHEET_ID = '1PHXJFRAZwBy1GZozUi3rGQyI9-vDD68iZrfi-NKKb-Q';
   const TAKWIM_ID = '1Lm-SJhr6rnxGOvvtM4TBsSt8bdFaIjmJEsxnZs3Dag4';
-  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary', holidays: 'Holidays & Events', settings: 'Settings'};
+  const TABS = {leadership: 'Leadership', portfolios: 'Portfolios', kpi: 'KPI', returns: 'Returns', programs: 'Programs', mo: 'MO Summary', holidays: 'Holidays & Events', settings: 'Settings', biroRows: 'Biro'};
   const loaders = {}, calcs = {}, calcOrder = [], draws = {}, onDataFns = [];
   const state = {}; // id -> {status, data, message}
   Object.keys(TABS).forEach((k) => { state[k] = {status: 'loading', data: []}; });
@@ -736,6 +749,12 @@ dash.calc('takwim', {
   }
 });
 
+dash.calc('biro', {
+  description: 'Clinic committees from the Biro tab: one column per biro, one member per row.',
+  inputs: ['biroRows'],
+  fn: (rows) => (rows[0] || []).map((h, i) => ({name: String(h || '').trim(), members: rows.slice(1).map((r) => String(r[i] || '').trim()).filter(Boolean)})).filter((b) => b.name)
+});
+
 dash.calc('summary', {
   title: 'Totals',
   description: 'Counts of portfolios, MOs, programs, KPIs and returns in the sheet.',
@@ -913,7 +932,7 @@ dash.calc('personStats', {
   PK.open = open;
   tabs().forEach((b) => b.addEventListener('click', () => open(b.getAttribute('data-tab'))));
   const h = (location.hash || '').slice(1);
-  if (['portfolios', 'people', 'calendar', 'gantt', 'workload', 'entry'].includes(h)) open(h);
+  if (['portfolios', 'people', 'calendar', 'gantt', 'workload', 'biro', 'entry'].includes(h)) open(h);
 
   document.querySelectorAll('.pk-search').forEach((i) => i.addEventListener('input', () => { PK.q = i.value.trim().toUpperCase(); dash.draw('plist'); }));
   document.querySelectorAll('.pk-chipbtn[data-kind]').forEach((b) => b.addEventListener('click', () => {
@@ -1240,6 +1259,29 @@ dash.calc('personStats', {
     });
   });
 
+  // Biro (clinic committees)
+  dash.draw('biro', (el) => {
+    const d = dash.data('biro'), ps = dash.data('personStats'), note = document.getElementById('biro-note');
+    el.replaceChildren();
+    if (d.status !== 'ok' || !d.data) { note.textContent = d.status === 'error' ? 'The biro list didn\'t load.' : ''; return; }
+    const q = document.getElementById('biro-q').value.trim().toUpperCase();
+    const known = new Set((ps.data || []).map((p) => p.Name));
+    let shown = 0;
+    d.data.forEach((b) => {
+      const list = b.members.filter((m) => !q || m.toUpperCase().includes(q));
+      if (q && !list.length) return;
+      shown += list.length;
+      const c = PK.el('div', 'pk-card'), h = PK.el('h3');
+      h.appendChild(PK.el('span', null, b.name)); h.appendChild(PK.el('span', null, String(b.members.length)));
+      c.appendChild(h);
+      const l = PK.el('div', 'list');
+      list.forEach((m) => l.appendChild(known.has(m) ? PK.personBtn(m) : PK.el('span', 'pk-chip', m)));
+      c.appendChild(l); el.appendChild(c);
+    });
+    note.textContent = q ? (shown ? shown + (shown === 1 ? ' match' : ' matches') : 'No one by that name in any biro.') : 'From the Biro tab of the Google Sheet. Click a doctor to see their portfolios.';
+  });
+  document.getElementById('biro-q').addEventListener('input', () => dash.draw('biro'));
+
   // MO workload
   dash.draw('moChart', (el) => {
     const d = dash.data('mo');
@@ -1332,6 +1374,8 @@ dash.calc('personStats', {
     const tx = PK.el('div');
     tx.appendChild(PK.el('div', 'r', p.Role));
     tx.appendChild(PK.mark(PK.el('h2', null, p.Name), 'personStats', 'Name', 'Name=' + PK.enc(p.Name)));
+    const biro = (dash.data('biro').data || []).filter((b) => b.members.includes(p.Name)).map((b) => b.name);
+    if (biro.length) tx.appendChild(PK.el('div', 'r', 'Biro: ' + biro.join(', ')));
     h.appendChild(tx);
     el.appendChild(h);
   });
