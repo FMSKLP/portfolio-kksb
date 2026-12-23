@@ -115,6 +115,7 @@ body{margin:0;background:var(--color-bg);-webkit-font-smoothing:antialiased}
 .pk-ev .b{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pk-ev .b .t{font-weight:var(--cds-font-weight-medium)}
 .pk-aside{flex:1 1 280px;min-width:0}
+#calendar-list{position:sticky;top:12px;align-self:flex-start;max-height:calc(100vh - 24px);overflow:auto}
 .pk-main{flex:3 1 520px;min-width:0}
 .pk-plist2{display:flex;flex-direction:column;gap:4px}
 .pk-pgroup{margin:var(--cds-gap-sm) 0 2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--pk-blue);font-weight:600}
@@ -834,9 +835,9 @@ dash.calc('personStats', {
   if (['portfolios', 'people', 'calendar', 'gantt', 'workload', 'entry'].includes(h)) open(h);
 
   document.querySelectorAll('.pk-search').forEach((i) => i.addEventListener('input', () => { PK.q = i.value.trim().toUpperCase(); dash.draw('plist'); }));
-  document.querySelectorAll('.pk-chipbtn').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.pk-chipbtn[data-kind]').forEach((b) => b.addEventListener('click', () => {
     PK.calKind = b.getAttribute('data-kind');
-    document.querySelectorAll('.pk-chipbtn').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pk-chipbtn[data-kind]').forEach((x) => x.classList.toggle('on', x === b));
     ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n));
   }));
   dash.onData(() => {
@@ -1084,7 +1085,11 @@ dash.calc('personStats', {
         b.type = 'button';
         if (here.length) { const hol = here.find((e) => e.kind === 'Holiday'), fe = here.find((e) => e.kind === 'FMS event'), prog = here.find((e) => e.kind === 'Program'); b.style.background = hol ? PK.kindColor('Holiday') : fe ? PK.kindColor('FMS event') : prog ? PK.statusColor(prog.status) : PK.kindColor('Return'); }
         b.setAttribute('aria-label', PK.fmtDate(k) + (here.length ? ': ' + here.map((e) => e.title).join(', ') : ''));
-        b.addEventListener('click', () => { PK.day = PK.day === k ? null : k; ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n)); });
+        b.addEventListener('click', () => { PK.day = PK.day === k ? null : k; ['calendar', 'dayTitle', 'dayList'].forEach((n) => dash.draw(n));
+          // On narrow screens the day panel sits below the months, so bring it into view
+          const side = document.getElementById('calendar-list');
+          if (PK.day && side && side.getBoundingClientRect().top > window.innerHeight - 80) side.scrollIntoView({behavior: 'smooth', block: 'start'});
+        });
         grid.appendChild(b);
       }
       box.appendChild(grid);
@@ -1099,6 +1104,16 @@ dash.calc('personStats', {
     el.replaceChildren();
     if (!evs) return;
     const today = PK.isoToday();
+    if (PK.day) {
+      const day = PK.day, blk = (dash.data('events').data || []).find((e) => e.block && e.start <= day && day <= e.end);
+      if (blk) el.appendChild(PK.el('p', 'pk-empty', 'Programs can\'t be added on this date. It is blocked for ' + blk.title + '.'));
+      else {
+        const add = PK.el('button', 'pk-btn gold', '＋ Add program on this date');
+        add.type = 'button'; add.id = 'pk-addday'; add.style.margin = '0 0 12px';
+        add.addEventListener('click', () => PK.openEntryOn(day, PK.calPort));
+        el.appendChild(add);
+      }
+    } else el.appendChild(PK.el('p', 'pk-muted', 'Click a date to add a program.'));
     const list = PK.day ? evs.filter((e) => e.start <= PK.day && PK.day <= e.end) : evs.filter((e) => e.end >= (today < '2027-01-01' ? '2027-01-01' : today)).slice(0, 12);
     list.forEach((e) => {
       const row = PK.el('div', 'pk-ev');
@@ -1383,6 +1398,14 @@ dash.calc('personStats', {
     PK.open('entry');
     if (S.name) fillPortfolios();
     const t = document.getElementById('entry'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+  PK.openEntryOn = (day, portfolio) => {
+    S.act = 'program';
+    $('f-start').value = day; $('f-end').value = '';
+    PK.openEntry(portfolio);
+    render();
+    msg($('pk-form-msg'), '', null);
+    if (!S.name) msg($('pk-signin-msg'), 'Adding a program on ' + PK.fmtDate(day) + '. Choose your name to continue.');
   };
   const here = $('pk-addhere');
   if (here) here.addEventListener('click', () => { const p = PK.selected(); PK.openEntry(p ? p.Portfolio : ''); });
